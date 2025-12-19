@@ -1,0 +1,143 @@
+{
+    "analysisType": "urine",
+    "patientInfo": {
+        "gender": "male",
+        "isAdult": true,
+        "isPregnant": false,
+        "age": 30,
+        "ageUnit": "years",
+        "examinationDate": "2020-09-15T10:00:00Z",
+        "organizationName": "1_аЬ5сап",
+        "studyName": "Общий анализ мочи",
+        "biomaterial": "Моча разовая"
+    },
+    "parameters": [
+        {
+            "name": "urine_general_tsvet",
+            "value": "желтый",
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_prozrachnost",
+            "value": "полная",
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_otnositelnaya_plotnost",
+            "value": 1.015,
+            "status": "normal",
+            "note": "Показатель в норме (референс: 1,010-1,025 г/мл)."
+        },
+        {
+            "name": "urine_general_ph",
+            "value": 5.0,
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_belok",
+            "value": 0.0,
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_glyukoza",
+            "value": "не обнаружено",
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_bilirubin",
+            "value": "не обнаружено",
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_urobilinogen",
+            "value": 0.0,
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_ketony",
+            "value": "не обнаружено",
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_nitrity",
+            "value": "не обнаружено",
+            "status": "normal",
+            "note": "Показатель в норме."
+        },
+        {
+            "name": "urine_general_ploskiy_epiteliy",
+            "value": "до 27,5 кл/мкл (0-2 в п/з)",
+            "status": "normal",
+            "note": "Показатель в норме (референс: до 27,5 кл/мкл, 0-2 в п/з)."
+        },
+        {
+            "name": "urine_general_perehodnyy_epiteliy",
+            "value": "до 4,5 кл/мкл (0-1 в п/з)",
+            "status": "normal",
+            "note": "Показатель в норме (референс: до 4,5 кл/мкл, 0-1 в п/з)."
+        },
+        {
+            "name": "urine_general_gialinovye_tsilindry",
+            "value": "до 2,5 Ед/мкл",
+            "status": "normal",
+            "note": "Показатель в норме (референс: до 2,5 Ед/мкл, не обнаружено)."
+        },
+        {
+            "name": "urine_general_zernistye_tsilindry",
+            "value": "до 1,7 Ед/мкл",
+            "status": "normal",
+            "note": "Показатель в норме (референс: до 1,7 Ед/мкл, не обнаружено)."
+        },
+        {
+            "name": "urine_general_eritrotsity",
+            "value": "до 16,5 кл/мкл (0-0-1 в препарате)",
+            "status": "normal",
+            "note": "Показатель в норме (референс: до 16,5 кл/мкл, 0-0-1 в препарате)."
+        },
+        {
+            "name": "urine_general_leykotsity",
+            "value": "до 27,5 кл/мкл (0-1 в п/з)",
+            "status": "normal",
+            "note": "Показатель в норме (референс: до 27,5 кл/мкл, 0-1 в п/з)."
+        },
+        {
+            "name": "urine_general_sliz",
+            "value": "до 27,5 Ед/мкл",
+            "status": "normal",
+            "note": "Показатель в норме (референс: до 27,5 Ед/мкл, не обнаружено)."
+        },
+        {
+            "name": "urine_general_soli",
+            "value": 0.0,
+            "status": "normal",
+            "note": "Показатель в норме (не обнаружено)."
+        },
+        {
+            "name": "urine_general_bakterii",
+            "value": "до 3,9 кл/мкл",
+            "status": "normal",
+            "note": "Показатель в норме (референс: до 3,9 кл/мкл, не обнаружено)."
+        },
+        {
+            "name": "urine_general_drozhzhevye_kletki",
+            "value": "не обнаружено",
+            "status": "normal",
+            "note": "Показатель в норме."
+        }
+    ],
+    "recommendations": {
+        "general": "Все показатели в пределах нормы.",
+        "vitamins": null,
+        "doctor": null,
+        "vitaminsCodes": null,
+        "doctorsCodes": null
+    }
+}

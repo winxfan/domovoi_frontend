@@ -1,0 +1,39 @@
+{
+  "name": "analysisDecoder-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3003",
+    "build": "next build",
+    "analyze": "ANALYZE=true next build",
+    "start": "next start -p 3003",
+    "update:deps": "npm update --save",
+    "check:compatibility": "npm audit && npx npm-check-updates",
+    "ai:setup": "npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm"
+  },
+  "dependencies": {
+    "@emotion/react": "latest",
+    "@emotion/styled": "latest",
+    "@mui/icons-material": "^7.3.5",
+    "@mui/material": "latest",
+    "@tanstack/react-query": "^5.90.11",
+    "axios": "^1.13.2",
+    "jotai": "^2.15.1",
+    "katex": "^0.16.25",
+    "next": "14.0.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.5.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@next/bundle-analyzer": "^14.0.0",
+    "@types/node": "24.10.1",
+    "@types/react": "18.2.0",
+    "@types/react-dom": "18.2.0",
+    "typescript": "5.4.5"
+  }
+}

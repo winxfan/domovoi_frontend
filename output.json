@@ -1,0 +1,30 @@
+{
+    "analysisType": "blood",
+    "patientInfo": {
+      "gender": "male",
+      "isAdult": true,
+      "isPregnant": false,
+      "age": 35,
+      "ageUnit": "years",
+      "examinationDate": "2024-01-15T10:30:00Z",
+      "organizationName": "ГБУЗ \"Городская поликлиника №1\"",
+      "studyName": "Общеклиническое исследование крови",
+      "biomaterial": "Кровь с ЭДТА"
+    },
+    "parameters": [
+      {
+        "name": "albumin",
+        "value": 138,
+        "status": "normal",
+        "note": "Показатель в норме."
+      }
+    ],
+    "recommendations": {
+      "general": "Большинство показателей в норме. Обратите внимание на уровень холестерина.",
+      "vitamins": "Пониженный витамин B12. Можно обсудить добавки с врачом.",
+      "doctor": "Рекомендуется консультация терапевта.",
+      "vitaminsCodes": ["b12_complex", "omega3_premium"],
+      "doctorsCodes": ["therapist", "cardiologist"]
+    }
+  }
+  

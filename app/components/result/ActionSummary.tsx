@@ -44,12 +44,6 @@ export default function ActionSummary({ overpayment, period, address, onAction }
 					>
 						Проверить квитанции за 3 года
 					</Button>
-					<Button
-						variant="text"
-						onClick={() => onAction('Можно загрузить дополнительные квитанции на главной')}
-					>
-						Загрузить дополнительные квитанции
-					</Button>
 				</Stack>
 			</Stack>
 		</Paper>

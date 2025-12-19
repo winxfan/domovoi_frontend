@@ -75,7 +75,7 @@ export default function ResultPage() {
 				<Stack spacing={4}>
 					<Stack spacing={1}>
 						<Typography variant="h4" sx={{ fontWeight: 800 }}>
-							Структура расходов по адресу
+							Структура расходов по ЖКХ
 						</Typography>
 					</Stack>
 

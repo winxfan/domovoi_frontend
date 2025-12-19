@@ -131,14 +131,17 @@ export const theme = createTheme({
 				},
 				colorWarning: {
 					backgroundColor: colors.chipYellow,
+					borderColor: colors.chipYellow,
 					color: '#7A5E00',
 				},
 				colorError: {
 					backgroundColor: colors.chipRed,
+					borderColor: colors.chipRed,
 					color: '#7A1C1C',
 				},
 				colorInfo: {
 					backgroundColor: colors.chipBlue,
+					borderColor: colors.chipBlue,
 					color: '#1E3A8A',
 				},
 			},

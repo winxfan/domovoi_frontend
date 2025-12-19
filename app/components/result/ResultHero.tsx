@@ -6,10 +6,14 @@ import type { AddressResult, SummaryStatus } from '@/types/result';
 import DonutChart from './DonutChart';
 import KeyMetrics from './KeyMetrics';
 import { formatCurrency } from '@/utils/format';
+import AddressSelector from '@/components/result/AddressSelector';
 
 type ResultHeroProps = {
 	address: AddressResult;
 	addressesCount: number;
+	addresses: { id: string; label: string }[];
+	selectedAddressId: string;
+	onChangeAddress: (id: string) => void;
 };
 
 const STATUS_LABEL: Record<SummaryStatus, string> = {
@@ -18,7 +22,13 @@ const STATUS_LABEL: Record<SummaryStatus, string> = {
 	error: 'Обнаружены ошибки',
 };
 
-export default function ResultHero({ address, addressesCount }: ResultHeroProps) {
+export default function ResultHero({
+	address,
+	addressesCount,
+	addresses,
+	selectedAddressId,
+	onChangeAddress,
+}: ResultHeroProps) {
 	const theme = useTheme();
 
 	const baseColor =
@@ -50,23 +60,7 @@ export default function ResultHero({ address, addressesCount }: ResultHeroProps)
 		>
 			<Stack spacing={3}>
 				<Stack spacing={1.5}>
-					<Chip
-						label={STATUS_LABEL[address.summaryStatus]}
-						color={
-							address.summaryStatus === 'ok'
-								? 'success'
-								: address.summaryStatus === 'warning'
-									? 'warning'
-									: 'error'
-						}
-						sx={{ alignSelf: 'flex-start', fontWeight: 700 }}
-					/>
-					<Typography variant="h4" sx={{ fontWeight: 800 }}>
-						Структура расходов по адресу
-					</Typography>
-					<Typography variant="body1" color="text.secondary">
-						{address.label}
-					</Typography>
+					<AddressSelector addresses={addresses} value={selectedAddressId} onChange={onChangeAddress} />
 				</Stack>
 
 				<Box sx={{ width: '100%' }}>

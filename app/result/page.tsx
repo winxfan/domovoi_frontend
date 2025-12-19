@@ -74,20 +74,18 @@ export default function ResultPage() {
 			<Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
 				<Stack spacing={4}>
 					<Stack spacing={1}>
-						<Typography variant="h3" sx={{ fontWeight: 800 }}>
-							Результаты проверки квитанций
+						<Typography variant="h4" sx={{ fontWeight: 800 }}>
+							Структура расходов по адресу
 						</Typography>
-						<Typography variant="body1" color="text.secondary">
-							Агрегированная аналитика по адресам, услугам и найденным отклонениям.
-						</Typography>
-						<AddressSelector
-							addresses={typedMock.addresses.map((address) => ({ id: address.id, label: address.label }))}
-							value={currentAddress.id}
-							onChange={setSelectedAddressId}
-						/>
 					</Stack>
 
-					<ResultHero address={currentAddress} addressesCount={typedMock.addresses.length} />
+					<ResultHero
+						address={currentAddress}
+						addressesCount={typedMock.addresses.length}
+						addresses={typedMock.addresses.map((address) => ({ id: address.id, label: address.label }))}
+						selectedAddressId={currentAddress.id}
+						onChangeAddress={setSelectedAddressId}
+					/>
 
 					<Stack spacing={3}>
 						<Typography variant="h5" sx={{ fontWeight: 800 }}>

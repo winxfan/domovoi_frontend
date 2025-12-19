@@ -1,6 +1,6 @@
 'use client';
 
-import { Grid, Paper, Stack, Typography, Chip } from '@mui/material';
+import { Grid, Paper, Stack, Typography, Chip, Box } from '@mui/material';
 import type { OrganizationCard } from '@/types/result';
 
 type OrganizationsSectionProps = {
@@ -14,7 +14,7 @@ const renderCard = (org: OrganizationCard) => (
 		sx={{
 			px: 2.5,
 			py: 2,
-			borderRadius: 3,
+			borderRadius: 2,
 			border: '1px solid rgba(46,46,101,0.08)',
 			height: '100%',
 			backgroundColor: 'rgba(255,255,255,0.92)',
@@ -57,32 +57,29 @@ const renderCard = (org: OrganizationCard) => (
 
 export default function OrganizationsSection({ managementCompany, resourceSuppliers }: OrganizationsSectionProps) {
 	return (
-		<Stack spacing={2.5}>
-			<Typography variant="h5" sx={{ fontWeight: 800 }}>
-				Организации
-			</Typography>
-			<Typography variant="body1" color="text.secondary">
-				Управляющая организация и ресурсоснабжающие компании, найденные в открытых реестрах.
-			</Typography>
-
+		<Stack spacing={3}>
 			<Stack spacing={1}>
-				<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+				<Typography variant="h5" sx={{ fontWeight: 700 }}>
 					Управляющая организация
 				</Typography>
 				{renderCard(managementCompany)}
 			</Stack>
 
 			<Stack spacing={1}>
-				<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+				<Typography variant="h5" sx={{ fontWeight: 700 }}>
 					Ресурсоснабжающие организации
 				</Typography>
-				<Grid container spacing={2}>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' },
+						gap: 2,
+					}}
+				>
 					{resourceSuppliers.map((org) => (
-						<Grid item xs={12} sm={6} md={4} key={`${org.name}-${org.resourceType ?? org.region ?? 'org'}`}>
-							{renderCard(org)}
-						</Grid>
+						<Box key={`${org.name}-${org.resourceType ?? org.region ?? 'org'}`}>{renderCard(org)}</Box>
 					))}
-				</Grid>
+				</Box>
 			</Stack>
 		</Stack>
 	);

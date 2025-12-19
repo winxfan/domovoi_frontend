@@ -16,7 +16,7 @@ export default function KeyMetrics({ metrics }: KeyMetricsProps) {
 						elevation={0}
 						sx={{
 							height: '100%',
-							borderRadius: 3,
+							borderRadius: 1,
 							px: 2.5,
 							py: 2,
 							border: '1px solid rgba(46, 46, 101, 0.08)',

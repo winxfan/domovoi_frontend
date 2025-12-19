@@ -35,43 +35,112 @@ export default function DonutChart({ data, total, potentialOverpayment }: DonutC
 	}, [data, total]);
 
 	return (
-		<Box sx={{ position: 'relative', width: 260, height: 260, mx: 'auto' }}>
+		<Box
+			sx={{
+				display: 'grid',
+				gridTemplateColumns: { xs: 'repeat(12, minmax(0, 1fr))', md: 'repeat(12, minmax(0, 1fr))' },
+				gap: { xs: 2, md: 3 },
+				alignItems: 'center',
+			}}
+		>
 			<Box
 				sx={{
-					width: '100%',
-					height: '100%',
-					borderRadius: '50%',
-					backgroundImage: gradient,
-					boxShadow: '0 12px 48px rgba(53, 92, 255, 0.18)',
-				}}
-			/>
-			<Box
-				sx={{
-					position: 'absolute',
-					inset: 32,
-					borderRadius: '50%',
-					backgroundColor: '#fff',
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					justifyContent: 'center',
-					textAlign: 'center',
-					px: 2,
-					boxShadow: 'inset 0 0 0 1px rgba(123, 107, 255, 0.12)',
+					position: 'relative',
+					width: 260,
+					height: 260,
+					justifySelf: 'center',
+					gridColumn: { xs: 'span 12', md: 'span 4' },
 				}}
 			>
-				<Typography variant="body2" color="text.secondary">
-					Потрачено всего
-				</Typography>
-				<Typography variant="h5" sx={{ fontWeight: 800, mb: 1 }}>
-					{formatCurrency(total)}
-				</Typography>
-				<Typography variant="caption" color="text.secondary">
-					Возможная переплата
-				</Typography>
-				<Typography variant="body1" color="error.main" sx={{ fontWeight: 700 }}>
-					{formatCurrency(potentialOverpayment)}
-				</Typography>
+				<Box
+					sx={{
+						width: '100%',
+						height: '100%',
+						borderRadius: '50%',
+						backgroundImage: gradient,
+						boxShadow: '0 12px 48px rgba(53, 92, 255, 0.18)',
+					}}
+				/>
+				<Box
+					sx={{
+						position: 'absolute',
+						inset: 32,
+						borderRadius: '50%',
+						backgroundColor: '#fff',
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						justifyContent: 'center',
+						textAlign: 'center',
+						px: 2,
+						boxShadow: 'inset 0 0 0 1px rgba(123, 107, 255, 0.12)',
+					}}
+				>
+					<Typography variant="body2" color="text.secondary">
+						Потрачено всего
+					</Typography>
+					<Typography variant="h5" sx={{ fontWeight: 800, mb: 1 }}>
+						{formatCurrency(total)}
+					</Typography>
+					<Typography variant="caption" color="text.secondary">
+						Возможная переплата
+					</Typography>
+					<Typography variant="body1" color="error.main" sx={{ fontWeight: 700 }}>
+						{formatCurrency(potentialOverpayment)}
+					</Typography>
+				</Box>
+			</Box>
+
+			<Box sx={{ gridColumn: { xs: 'span 12', md: 'span 8' } }}>
+				<Box 
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                        gap: 1.25,
+                        width: '100%',
+                    }}
+                >
+                    {data.map((slice, index) => {
+                        const color = slice.color ?? fallbackColors[index % fallbackColors.length];
+                        const percent = total ? Math.round((slice.value / total) * 100) : 0;
+                        return (
+                            <Box
+                                key={slice.label}
+                                sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: 1.5,
+                                    px: 1.25,
+                                    py: 0.75,
+                                    borderRadius: 2,
+                                    border: '1px solid rgba(46,46,101,0.08)',
+                                    backgroundColor: 'rgba(255,255,255,0.9)',
+                                }}
+                            >
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <Box
+                                        sx={{
+                                            width: 12,
+                                            height: 12,
+                                            borderRadius: '50%',
+                                            backgroundColor: color,
+                                        }}
+                                    />
+                                    <Typography variant="body2">{slice.label}</Typography>
+                                </Box>
+                                <Box sx={{ textAlign: 'right' }}>
+                                    <Typography variant="body2" sx={{ fontWeight: 700, lineHeight: 1 }}>
+                                        {formatCurrency(slice.value)}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1 }}>
+                                        {percent}%
+                                    </Typography>
+                                </Box>
+                            </Box>
+                        );
+                    })}
+                </Box>
 			</Box>
 		</Box>
 	);

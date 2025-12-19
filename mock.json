@@ -1,143 +1,192 @@
 {
-    "analysisType": "urine",
-    "patientInfo": {
-        "gender": "male",
-        "isAdult": true,
-        "isPregnant": false,
-        "age": 30,
-        "ageUnit": "years",
-        "examinationDate": "2020-09-15T10:00:00Z",
-        "organizationName": "1_аЬ5сап",
-        "studyName": "Общий анализ мочи",
-        "biomaterial": "Моча разовая"
-    },
-    "parameters": [
-        {
-            "name": "urine_general_tsvet",
-            "value": "желтый",
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_prozrachnost",
-            "value": "полная",
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_otnositelnaya_plotnost",
-            "value": 1.015,
-            "status": "normal",
-            "note": "Показатель в норме (референс: 1,010-1,025 г/мл)."
-        },
-        {
-            "name": "urine_general_ph",
-            "value": 5.0,
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_belok",
-            "value": 0.0,
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_glyukoza",
-            "value": "не обнаружено",
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_bilirubin",
-            "value": "не обнаружено",
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_urobilinogen",
-            "value": 0.0,
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_ketony",
-            "value": "не обнаружено",
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_nitrity",
-            "value": "не обнаружено",
-            "status": "normal",
-            "note": "Показатель в норме."
-        },
-        {
-            "name": "urine_general_ploskiy_epiteliy",
-            "value": "до 27,5 кл/мкл (0-2 в п/з)",
-            "status": "normal",
-            "note": "Показатель в норме (референс: до 27,5 кл/мкл, 0-2 в п/з)."
-        },
-        {
-            "name": "urine_general_perehodnyy_epiteliy",
-            "value": "до 4,5 кл/мкл (0-1 в п/з)",
-            "status": "normal",
-            "note": "Показатель в норме (референс: до 4,5 кл/мкл, 0-1 в п/з)."
-        },
-        {
-            "name": "urine_general_gialinovye_tsilindry",
-            "value": "до 2,5 Ед/мкл",
-            "status": "normal",
-            "note": "Показатель в норме (референс: до 2,5 Ед/мкл, не обнаружено)."
-        },
-        {
-            "name": "urine_general_zernistye_tsilindry",
-            "value": "до 1,7 Ед/мкл",
-            "status": "normal",
-            "note": "Показатель в норме (референс: до 1,7 Ед/мкл, не обнаружено)."
-        },
-        {
-            "name": "urine_general_eritrotsity",
-            "value": "до 16,5 кл/мкл (0-0-1 в препарате)",
-            "status": "normal",
-            "note": "Показатель в норме (референс: до 16,5 кл/мкл, 0-0-1 в препарате)."
-        },
-        {
-            "name": "urine_general_leykotsity",
-            "value": "до 27,5 кл/мкл (0-1 в п/з)",
-            "status": "normal",
-            "note": "Показатель в норме (референс: до 27,5 кл/мкл, 0-1 в п/з)."
-        },
-        {
-            "name": "urine_general_sliz",
-            "value": "до 27,5 Ед/мкл",
-            "status": "normal",
-            "note": "Показатель в норме (референс: до 27,5 Ед/мкл, не обнаружено)."
-        },
-        {
-            "name": "urine_general_soli",
-            "value": 0.0,
-            "status": "normal",
-            "note": "Показатель в норме (не обнаружено)."
-        },
-        {
-            "name": "urine_general_bakterii",
-            "value": "до 3,9 кл/мкл",
-            "status": "normal",
-            "note": "Показатель в норме (референс: до 3,9 кл/мкл, не обнаружено)."
-        },
-        {
-            "name": "urine_general_drozhzhevye_kletki",
-            "value": "не обнаружено",
-            "status": "normal",
-            "note": "Показатель в норме."
-        }
-    ],
-    "recommendations": {
-        "general": "Все показатели в пределах нормы.",
-        "vitamins": null,
-        "doctor": null,
-        "vitaminsCodes": null,
-        "doctorsCodes": null
-    }
+	"status": "processing",
+	"processingMessage": "Проверяем начисления по открытым данным ГИС ЖКХ",
+	"addresses": [
+		{
+			"id": "addr-1",
+			"label": "г. Москва, Ленинградский пр-т, д. 12, кв. 45",
+			"period": "Янв 2024 – Июн 2024",
+			"summaryStatus": "warning",
+			"totalSpent": 48320,
+			"potentialOverpayment": 3240,
+			"servicesWithIssues": 3,
+			"donut": [
+				{ "label": "Горячая вода", "value": 11200, "color": "#7B6BFF" },
+				{ "label": "Холодная вода", "value": 8400, "color": "#2CE7FF" },
+				{ "label": "Электроэнергия", "value": 11800, "color": "#355CFF" },
+				{ "label": "Отопление", "value": 9200, "color": "#FF8F8F" },
+				{ "label": "Содержание жилья", "value": 5200, "color": "#6BFF8A" },
+				{ "label": "Прочее", "value": 2520, "color": "#2E2E65" }
+			],
+			"services": [
+				{
+					"key": "hot_water",
+					"name": "Горячая вода",
+					"issuesCount": 2,
+					"overpayment": 740,
+					"provider": "ООО «Теплоэнерго»",
+					"period": "Янв 2024 – Июн 2024",
+					"description": "Начисление производится исходя из объёма потребления и тарифа, установленного региональным регулятором.",
+					"formula": "Начислено = (Текущее − Предыдущее) × тариф",
+					"rows": [
+						{
+							"date": "Янв 2024",
+							"previous": "124",
+							"current": "131",
+							"tariff": 198.2,
+							"normative": "Не применяется",
+							"unit": "м³",
+							"charged": 1387,
+							"expected": 1264,
+							"deviation": 123
+						},
+						{
+							"date": "Фев 2024",
+							"previous": "131",
+							"current": "138",
+							"tariff": 198.2,
+							"normative": "Не применяется",
+							"unit": "м³",
+							"charged": 1502,
+							"expected": 1387,
+							"deviation": 115
+						},
+						{
+							"date": "Март 2024",
+							"previous": "138",
+							"current": "145",
+							"tariff": 205.0,
+							"normative": "Не применяется",
+							"unit": "м³",
+							"charged": 1602,
+							"expected": 1502,
+							"deviation": 100
+						}
+					],
+					"reason": "В отдельных периодах применялся тариф, превышающий установленный для вашего региона.",
+					"source": "ГИС ЖКХ"
+				},
+				{
+					"key": "electricity",
+					"name": "Электроэнергия",
+					"issuesCount": 1,
+					"overpayment": 520,
+					"provider": "АО «Мосэнергосбыт»",
+					"period": "Янв 2024 – Июн 2024",
+					"description": "Начисление по двухтарифному учёту на основании показаний счётчика.",
+					"formula": "Начислено = (День × тарифДень) + (Ночь × тарифНочь)",
+					"rows": [
+						{
+							"date": "Янв 2024",
+							"previous": "10 240",
+							"current": "10 780",
+							"tariff": "День 6.38 / Ночь 2.64",
+							"normative": "Не применяется",
+							"unit": "кВт⋅ч",
+							"charged": 3420,
+							"expected": 3200,
+							"deviation": 220
+						},
+						{
+							"date": "Фев 2024",
+							"previous": "10 780",
+							"current": "11 340",
+							"tariff": "День 6.38 / Ночь 2.64",
+							"normative": "Не применяется",
+							"unit": "кВт⋅ч",
+							"charged": 3600,
+							"expected": 3400,
+							"deviation": 200
+						},
+						{
+							"date": "Март 2024",
+							"previous": "11 340",
+							"current": "11 890",
+							"tariff": "День 6.38 / Ночь 2.64",
+							"normative": "Не применяется",
+							"unit": "кВт⋅ч",
+							"charged": 3550,
+							"expected": 3500,
+							"deviation": 50
+						}
+					],
+					"reason": "По февральским данным применён повышенный дневной тариф.",
+					"source": "ГИС ЖКХ"
+				},
+				{
+					"key": "maintenance",
+					"name": "Содержание жилья",
+					"issuesCount": 0,
+					"overpayment": 0,
+					"provider": "ООО «Домоуправ»",
+					"period": "Янв 2024 – Июн 2024",
+					"description": "Начисление по утверждённому тарифу за содержание и ремонт общего имущества.",
+					"formula": "Начислено = Тариф × площадь квартиры",
+					"rows": [
+						{
+							"date": "Янв 2024",
+							"previous": null,
+							"current": null,
+							"tariff": 42.5,
+							"normative": "Не требуется",
+							"unit": "₽/м²",
+							"charged": 2550,
+							"expected": 2550,
+							"deviation": 0
+						},
+						{
+							"date": "Фев 2024",
+							"previous": null,
+							"current": null,
+							"tariff": 42.5,
+							"normative": "Не требуется",
+							"unit": "₽/м²",
+							"charged": 2550,
+							"expected": 2550,
+							"deviation": 0
+						}
+					],
+					"reason": "Отклонений не обнаружено.",
+					"source": "Протокол общего собрания"
+				}
+			],
+			"managementCompany": {
+				"name": "ООО «Домоуправ»",
+				"inn": "7701234567",
+				"ogrn": "1234567890123",
+				"role": "Управление домом",
+				"status": "Найдена в реестре",
+				"contacts": "info@domouprav.ru, +7 495 123-45-67",
+				"comment": "Данные получены из открытых источников"
+			},
+			"resourceSuppliers": [
+				{
+					"name": "АО «Мосэнергосбыт»",
+					"resourceType": "Электроэнергия",
+					"region": "Москва",
+					"status": "В реестре",
+					"comment": "Информация получена из открытых источников"
+				},
+				{
+					"name": "ООО «Теплоэнерго»",
+					"resourceType": "Теплоснабжение",
+					"region": "Москва",
+					"status": "В реестре",
+					"comment": "Информация получена из открытых источников"
+				},
+				{
+					"name": "ГБУ «Мосводоканал»",
+					"resourceType": "Водоснабжение",
+					"region": "Москва",
+					"status": "В реестре",
+					"comment": "Информация получена из открытых источников"
+				}
+			],
+			"missingData": [
+				"Нет данных о типе плиты",
+				"Неизвестно число проживающих",
+				"Нет информации о показаниях за апрель 2024"
+			]
+		}
+	]
 }

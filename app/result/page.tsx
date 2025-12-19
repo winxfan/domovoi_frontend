@@ -1,161 +1,70 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { Box, Container, CircularProgress, Typography, Alert, Snackbar } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
-import { useAtom } from 'jotai';
-import { userAtom } from '@/state/user';
-import { getAnalysis, getAnalysisHistory, downloadAnalysisPdf } from '@/utils/api';
+import { useEffect, useMemo, useState } from 'react';
+import type { AlertColor } from '@mui/material';
+import { Alert, Box, Container, Snackbar, Stack, Typography } from '@mui/material';
+import AddressSelector from '@/components/result/AddressSelector';
+import ProcessingState from '@/components/result/ProcessingState';
+import ResultHero from '@/components/result/ResultHero';
+import ServiceSection from '@/components/result/ServiceSection';
+import OrganizationsSection from '@/components/result/OrganizationsSection';
+import ActionSummary from '@/components/result/ActionSummary';
+import MissingDataSection from '@/components/result/MissingDataSection';
+import type { AddressResult, ResultMock } from '@/types/result';
+import mockData from '../../mock.json';
+
+const typedMock = mockData as ResultMock;
 
 export default function ResultPage() {
-	const searchParams = useSearchParams();
-	const router = useRouter();
-	const [user] = useAtom(userAtom);
-	const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity?: 'success' | 'error' }>({
+	const [selectedAddressId, setSelectedAddressId] = useState<string>(typedMock.addresses[0]?.id ?? '');
+	const [isProcessing, setIsProcessing] = useState(typedMock.status === 'processing');
+	const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: AlertColor }>({
 		open: false,
 		message: '',
+		severity: 'info',
 	});
 
-	const analysisId = searchParams.get('id');
+	const currentAddress: AddressResult | undefined = useMemo(
+		() => typedMock.addresses.find((address) => address.id === selectedAddressId) ?? typedMock.addresses[0],
+		[selectedAddressId],
+	);
 
-	// Запрос данных анализа
-	const {
-		data: analysis,
-		isLoading: isLoadingAnalysis,
-		isError: isErrorAnalysis,
-		error: analysisError,
-	} = useQuery({
-		queryKey: ['analysis', analysisId],
-		queryFn: () => {
-			if (!analysisId) {
-				throw new Error('Analysis ID is required');
-			}
-			return getAnalysis(analysisId);
-		},
-		enabled: !!analysisId,
-	});
-
-	// Запрос истории анализов
-	const { data: history } = useQuery({
-		queryKey: ['analysis-history'],
-		queryFn: () => getAnalysisHistory(),
-		enabled: !!user?.id, // Загружаем историю только для авторизованных пользователей
-	});
-
-	// Обработка кнопки "Поделиться"
-	const handleShare = () => {
-		if (!analysis) return;
-
-		const shareUrl = `${window.location.origin}/result?id=${analysis.id}`;
-		navigator.clipboard
-			.writeText(shareUrl)
-			.then(() => {
-				setSnackbar({
-					open: true,
-					message: 'Ссылка скопирована в буфер обмена',
-					severity: 'success',
-				});
-			})
-			.catch(() => {
-				setSnackbar({
-					open: true,
-					message: 'Не удалось скопировать ссылку',
-					severity: 'error',
-				});
-			});
-	};
-
-	// Обработка скачивания PDF
-	const handleDownloadPdf = async () => {
-		if (!analysis) return;
-
-		// Проверка авторизации
-		if (!user?.id) {
-			setSnackbar({
-				open: true,
-				message: 'Для скачивания PDF необходимо авторизоваться',
-				severity: 'error',
-			});
-			return;
+	useEffect(() => {
+		if (typedMock.status === 'processing') {
+			const timer = setTimeout(() => setIsProcessing(false), 900);
+			return () => clearTimeout(timer);
 		}
+		return undefined;
+	}, []);
 
-		try {
-			const blob = await downloadAnalysisPdf(analysis.id);
-			const url = window.URL.createObjectURL(blob);
-			const a = document.createElement('a');
-			a.href = url;
-			a.download = `analysis-${analysis.id}.pdf`;
-			document.body.appendChild(a);
-			a.click();
-			window.URL.revokeObjectURL(url);
-			document.body.removeChild(a);
-
-			setSnackbar({
-				open: true,
-				message: 'PDF успешно скачан',
-				severity: 'success',
-			});
-		} catch (error) {
-			setSnackbar({
-				open: true,
-				message: 'Ошибка при скачивании PDF',
-				severity: 'error',
-			});
+	useEffect(() => {
+		if (!selectedAddressId && typedMock.addresses.length) {
+			setSelectedAddressId(typedMock.addresses[0].id);
 		}
+	}, [selectedAddressId]);
+
+	const handleAction = (message: string) => {
+		setSnackbar({ open: true, message, severity: 'info' });
 	};
 
-	// Обработка загрузки новых анализов
-	const handleUploadNew = () => {
-		router.push('/#hero-upload');
-	};
+	const handleCloseSnackbar = () => setSnackbar((prev) => ({ ...prev, open: false }));
 
-	// Закрытие snackbar
-	const handleCloseSnackbar = () => {
-		setSnackbar({ ...snackbar, open: false });
-	};
-
-	// Если нет ID в query параметрах
-	if (!analysisId) {
+	if (!typedMock.addresses.length) {
 		return (
-			<Container maxWidth="lg" sx={{ py: 4 }}>
-				<Alert severity="error" sx={{ borderRadius: 1 }}>
-					<Typography variant="h6" sx={{ mb: 1 }}>
-						Ошибка: не указан ID анализа
-					</Typography>
-					<Typography variant="body2">
-						Пожалуйста, перейдите по корректной ссылке или загрузите новые анализы.
-					</Typography>
-				</Alert>
+			<Container maxWidth="lg" sx={{ py: 6 }}>
+				<Alert severity="warning">Нет данных для отображения результатов.</Alert>
 			</Container>
 		);
 	}
 
-	// Состояние загрузки
-	if (isLoadingAnalysis) {
-		return (
-			<Container maxWidth="lg" sx={{ py: 8 }}>
-				<Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-					<CircularProgress size={60} />
-				</Box>
-			</Container>
-		);
+	if (isProcessing) {
+		return <ProcessingState message={typedMock.processingMessage} />;
 	}
 
-	// Состояние ошибки
-	if (isErrorAnalysis || !analysis) {
+	if (!currentAddress) {
 		return (
-			<Container maxWidth="lg" sx={{ py: 4 }}>
-				<Alert severity="error" sx={{ borderRadius: 1 }}>
-					<Typography variant="h6" sx={{ mb: 1 }}>
-						Ошибка загрузки анализа
-					</Typography>
-					<Typography variant="body2">
-						{analysisError instanceof Error
-							? analysisError.message
-							: 'Не удалось загрузить данные анализа. Пожалуйста, попробуйте позже.'}
-					</Typography>
-				</Alert>
+			<Container maxWidth="lg" sx={{ py: 6 }}>
+				<Alert severity="error">Не удалось определить выбранный адрес</Alert>
 			</Container>
 		);
 	}
@@ -163,24 +72,65 @@ export default function ResultPage() {
 	return (
 		<>
 			<Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
-				
+				<Stack spacing={4}>
+					<Stack spacing={1}>
+						<Typography variant="h3" sx={{ fontWeight: 800 }}>
+							Результаты проверки квитанций
+						</Typography>
+						<Typography variant="body1" color="text.secondary">
+							Агрегированная аналитика по адресам, услугам и найденным отклонениям.
+						</Typography>
+						<AddressSelector
+							addresses={typedMock.addresses.map((address) => ({ id: address.id, label: address.label }))}
+							value={currentAddress.id}
+							onChange={setSelectedAddressId}
+						/>
+					</Stack>
+
+					<ResultHero address={currentAddress} addressesCount={typedMock.addresses.length} />
+
+					<Stack spacing={3}>
+						<Typography variant="h5" sx={{ fontWeight: 800 }}>
+							Услуги и начисления
+						</Typography>
+						<Box display="grid" gap={2.5}>
+							{currentAddress.services.map((service) => (
+								<ServiceSection key={service.key} service={service} />
+							))}
+						</Box>
+					</Stack>
+
+					<OrganizationsSection
+						managementCompany={currentAddress.managementCompany}
+						resourceSuppliers={currentAddress.resourceSuppliers}
+					/>
+
+					<ActionSummary
+						overpayment={currentAddress.potentialOverpayment}
+						period={currentAddress.period}
+						address={currentAddress.label}
+						onAction={handleAction}
+					/>
+
+					<MissingDataSection items={currentAddress.missingData} />
+
+					<Alert severity="info" variant="outlined" sx={{ borderRadius: 2 }}>
+						Данные основаны на открытых источниках (ГИС ЖКХ). Информация носит справочный характер и не является
+						юридической консультацией.
+					</Alert>
+				</Stack>
 			</Container>
 
 			<Snackbar
 				open={snackbar.open}
-				autoHideDuration={4000}
+				autoHideDuration={3500}
 				onClose={handleCloseSnackbar}
 				anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
 			>
-				<Alert
-					onClose={handleCloseSnackbar}
-					severity={snackbar.severity || 'info'}
-					sx={{ width: '100%', borderRadius: 1 }}
-				>
+				<Alert onClose={handleCloseSnackbar} severity={snackbar.severity} sx={{ width: '100%', borderRadius: 1 }}>
 					{snackbar.message}
 				</Alert>
 			</Snackbar>
 		</>
 	);
 }
-

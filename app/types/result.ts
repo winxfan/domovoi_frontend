@@ -21,12 +21,17 @@ export type ServiceTableRow = {
 export type ServiceBlock = {
 	key: string;
 	name: string;
+	serviceId?: number;
 	issuesCount: number;
 	overpayment: number;
 	provider: string;
 	period: string;
 	description: string;
 	formula: string;
+	unitName?: string;
+	isOdn?: boolean;
+	providerType?: 'РСО' | 'УК' | string;
+	emoji?: string;
 	rows: ServiceTableRow[];
 	reason: string;
 	source: string;

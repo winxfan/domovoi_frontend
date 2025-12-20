@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import type { ServiceBlock } from '@/types/result';
 import { formatCurrency } from '@/utils/format';
+import { getServiceMetaById } from '@/utils/serviceMeta';
 
 type ServiceSectionProps = {
 	service: ServiceBlock;
@@ -27,8 +28,82 @@ const formatNullable = (value: string | number | null) => {
 	return value;
 };
 
+const toNumber = (value: string | number | null | undefined): number | null => {
+	if (value === null || value === undefined) return null;
+	const normalized = typeof value === 'number' ? value : Number(String(value).replace(/\s+/g, '').replace(',', '.'));
+	return Number.isFinite(normalized) ? normalized : null;
+};
+
+const buildLinePath = (points: { x: number; y: number }[], width: number, height: number) => {
+	if (!points.length) return '';
+	const maxY = Math.max(...points.map((p) => p.y));
+	const minY = Math.min(...points.map((p) => p.y));
+	const rangeY = maxY - minY || 1;
+	const stepX = points.length > 1 ? width / (points.length - 1) : 0;
+
+	return points
+		.map((p, idx) => {
+			const x = idx * stepX;
+			const y = height - ((p.y - minY) / rangeY) * height;
+			return `${idx === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
+		})
+		.join(' ');
+};
+
 export default function ServiceSection({ service }: ServiceSectionProps) {
 	const hasIssues = service.issuesCount > 0 || service.overpayment > 0;
+	const meta = getServiceMetaById(service.serviceId);
+	const providerType = service.providerType ?? meta?.provider_type;
+	const unitName = service.unitName ?? meta?.unit_name ?? service.rows[0]?.unit ?? '';
+	const displayName = `${meta?.emoji ?? ''} ${meta?.name ?? service.name}${meta?.is_odn ? ' (ОДН)' : ''}`.trim();
+	const description = meta?.description ?? service.description;
+	const formula = meta?.formula ?? service.formula;
+
+	const isUk = providerType === 'УК';
+	const chartData = service.rows
+		.map((row) => {
+			const charged = toNumber(row.charged);
+			const expected = toNumber(row.expected);
+			if (charged === null || expected === null) return null;
+			return { charged, expected, label: row.date };
+		})
+		.filter(Boolean) as { charged: number; expected: number; label: string }[];
+
+	const chartWidth = 560;
+	const chartHeight = 240;
+	const chartPadding = { left: 56, right: 12, top: 12, bottom: 36 };
+	const drawableWidth = chartWidth - chartPadding.left - chartPadding.right;
+	const drawableHeight = chartHeight - chartPadding.top - chartPadding.bottom;
+
+	const chargedPath = buildLinePath(
+		chartData.map((p, idx) => ({ x: idx, y: p.charged })),
+		drawableWidth,
+		drawableHeight,
+	);
+	const expectedPath = buildLinePath(
+		chartData.map((p, idx) => ({ x: idx, y: p.expected })),
+		drawableWidth,
+		drawableHeight,
+	);
+
+	const totalCharged = chartData.reduce((acc, item) => acc + item.charged, 0);
+	const totalExpected = chartData.reduce((acc, item) => acc + item.expected, 0);
+	const numericTariffs = service.rows
+		.map((row) => toNumber(typeof row.tariff === 'number' ? row.tariff : null))
+		.filter((v): v is number => v !== null);
+	const averageTariff = numericTariffs.length
+		? numericTariffs.reduce((acc, v) => acc + v, 0) / numericTariffs.length
+		: null;
+
+	const totalConsumed = service.rows.reduce((acc, row) => {
+		const prev = toNumber(row.previous);
+		const curr = toNumber(row.current);
+		if (prev !== null && curr !== null) {
+			const diff = curr - prev;
+			if (Number.isFinite(diff)) return acc + diff;
+		}
+		return acc;
+	}, 0);
 
 	return (
 		<Paper
@@ -44,7 +119,7 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 			<Stack spacing={1.5}>
 				<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
 					<Typography variant="h5" sx={{ fontWeight: 800, mr: 1 }}>
-						{service.name}
+						{displayName}
 					</Typography>
 					<Chip
 						label={
@@ -65,11 +140,85 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 				<Typography variant="body2" color="text.secondary">
 					Поставщик: {service.provider} • Период: {service.period}
 				</Typography>
-				<Typography variant="body1">{service.description}</Typography>
+				<Typography variant="body1">{description}</Typography>
 				<Typography variant="body2" color="text.secondary">
-					Формула расчёта: {service.formula}
+					Формула расчёта: {formula}
+				</Typography>
+				<Typography variant="body2" color="text.secondary">
+					Единица измерения: {unitName || '—'}
 				</Typography>
 			</Stack>
+
+			<Box
+				mt={3}
+				sx={{
+					borderRadius: 2,
+					border: '1px solid rgba(46,46,101,0.08)',
+					p: 2,
+					backgroundColor: 'rgba(255,255,255,0.9)',
+				}}
+			>
+				<Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
+					Динамика начислений
+				</Typography>
+				{chartData.length ? (
+					<Box sx={{ width: '100%', overflowX: 'auto' }}>
+						<svg width={chartWidth} height={chartHeight} role="img" aria-label="График начислений и ожидаемых начислений">
+							<g transform={`translate(${chartPadding.left},${chartPadding.top})`}>
+								<line
+									x1={0}
+									y1={drawableHeight}
+									x2={drawableWidth}
+									y2={drawableHeight}
+									stroke="rgba(46,46,101,0.2)"
+									strokeWidth={1}
+								/>
+								<line x1={0} y1={0} x2={0} y2={drawableHeight} stroke="rgba(46,46,101,0.2)" strokeWidth={1} />
+								<path d={expectedPath} fill="none" stroke="#6BFF8A" strokeWidth={2} />
+								<path d={chargedPath} fill="none" stroke="#7B6BFF" strokeWidth={3} />
+							</g>
+
+							<text x={8} y={16} fontSize={12} fill="#2E2E65">
+								₽
+							</text>
+							<text x={chartWidth - 40} y={chartHeight - 8} fontSize={12} fill="#2E2E65">
+								Время
+							</text>
+
+							{chartData.map((p, idx) => {
+								const stepX = chartData.length > 1 ? drawableWidth / (chartData.length - 1) : 0;
+								const x = chartPadding.left + idx * stepX;
+								return (
+									<text
+										key={p.label}
+										x={x}
+										y={chartHeight - 6}
+										fontSize={12}
+										textAnchor="middle"
+										fill="#2E2E65"
+									>
+										{p.label}
+									</text>
+								);
+							})}
+						</svg>
+						<Stack direction="row" spacing={2} mt={1} flexWrap="wrap">
+							<Stack direction="row" spacing={1} alignItems="center">
+								<Box sx={{ width: 14, height: 3, bgcolor: '#7B6BFF' }} />
+								<Typography variant="body2">Начислено</Typography>
+							</Stack>
+							<Stack direction="row" spacing={1} alignItems="center">
+								<Box sx={{ width: 14, height: 3, bgcolor: '#6BFF8A' }} />
+								<Typography variant="body2">Должно быть</Typography>
+							</Stack>
+						</Stack>
+					</Box>
+				) : (
+					<Typography variant="body2" color="text.secondary">
+						Недостаточно данных для построения графика.
+					</Typography>
+				)}
+			</Box>
 
 			<Box mt={3}>
 				<Table size="small">
@@ -78,8 +227,12 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 							<TableCell>Дата</TableCell>
 							<TableCell>Предыдущее</TableCell>
 							<TableCell>Текущее</TableCell>
-							<TableCell>Тариф</TableCell>
-							<TableCell>Норматив</TableCell>
+							{!isUk ? (
+								<>
+									<TableCell>Тариф</TableCell>
+									<TableCell>Норматив</TableCell>
+								</>
+							) : null}
 							<TableCell>Ед. изм.</TableCell>
 							<TableCell>Начислено</TableCell>
 							<TableCell>Должно быть</TableCell>
@@ -94,8 +247,12 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 									<TableCell>{row.date}</TableCell>
 									<TableCell>{formatNullable(row.previous)}</TableCell>
 									<TableCell>{formatNullable(row.current)}</TableCell>
-									<TableCell>{formatTariff(row.tariff)}</TableCell>
-									<TableCell>{formatNullable(row.normative)}</TableCell>
+									{!isUk ? (
+										<>
+											<TableCell>{formatTariff(row.tariff)}</TableCell>
+											<TableCell>{formatNullable(row.normative)}</TableCell>
+										</>
+									) : null}
 									<TableCell>{row.unit}</TableCell>
 									<TableCell>{formatCurrency(row.charged)}</TableCell>
 									<TableCell>{formatCurrency(row.expected)}</TableCell>
@@ -111,17 +268,61 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 
 			<Divider sx={{ my: 2 }} />
 
-			<Stack spacing={0.5}>
-				<Typography variant="body1" sx={{ fontWeight: 700 }}>
-					Причина отклонений
+			<Stack spacing={1.5} mt={2}>
+				<Typography variant="h6" sx={{ fontWeight: 800 }}>
+					Итого по услуге
 				</Typography>
 				<Typography variant="body2" color="text.secondary">
-					{service.reason}
+					Формула: {formula}
 				</Typography>
-				<Typography variant="caption" color="text.secondary">
-					Источник: {service.source}
-				</Typography>
+				<Box
+					sx={{
+						display: 'flex',
+						flexWrap: 'wrap',
+						gap: 1.5,
+						alignItems: 'center',
+					}}
+				>
+					<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+						<Typography variant="body2" color="text.secondary">
+							Потреблено
+						</Typography>
+						<Typography variant="body1" sx={{ fontWeight: 700 }}>
+							{totalConsumed ? `${totalConsumed.toFixed(2)} ${unitName}` : '—'}
+						</Typography>
+					</Paper>
+					{!isUk && averageTariff ? (
+						<>
+							<Typography variant="h6" sx={{ fontWeight: 700 }}>
+								×
+							</Typography>
+							<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+								<Typography variant="body2" color="text.secondary">
+									Тариф (средний)
+								</Typography>
+								<Typography variant="body1" sx={{ fontWeight: 700 }}>
+									{formatCurrency(averageTariff)}
+								</Typography>
+							</Paper>
+						</>
+					) : null}
+					<Typography variant="h6" sx={{ fontWeight: 700 }}>
+						=
+					</Typography>
+					<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+						<Typography variant="body2" color="text.secondary">
+							Начислено
+						</Typography>
+						<Typography variant="body1" sx={{ fontWeight: 700 }}>
+							{formatCurrency(totalCharged)}
+						</Typography>
+					</Paper>
+					<Typography variant="body2" color="text.secondary">
+						(Должно быть: {formatCurrency(totalExpected)})
+					</Typography>
+				</Box>
 			</Stack>
+
 		</Paper>
 	);
 }

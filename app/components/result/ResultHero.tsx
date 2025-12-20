@@ -31,16 +31,6 @@ export default function ResultHero({
 }: ResultHeroProps) {
 	const theme = useTheme();
 
-	const baseColor =
-		address.summaryStatus === 'ok'
-			? theme.palette.success.main
-			: address.summaryStatus === 'warning'
-				? theme.palette.warning.main
-				: theme.palette.error.main;
-
-	const backgroundAlpha = address.summaryStatus === 'warning' ? 0.24 : 0.12;
-	const borderAlpha = address.summaryStatus === 'warning' ? 0.35 : 0.25;
-
 	const metrics = [
 		{ label: 'Период анализа', value: address.period },
 		{ label: 'Услуг с отклонениями', value: address.servicesWithIssues.toString() },
@@ -54,8 +44,8 @@ export default function ResultHero({
 				borderRadius: 3,
 				px: { xs: 2, md: 4 },
 				py: { xs: 3, md: 4 },
-				border: `1px solid ${alpha(baseColor, borderAlpha)}`,
-				background: `linear-gradient(135deg, ${alpha(baseColor, backgroundAlpha)}, rgba(255,255,255,0.92))`,
+				border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`,
+				background: 'linear-gradient(135deg, rgb(76 179 242 / 24%), rgba(255, 255, 255, 0.92))',
 			}}
 		>
 			<Stack spacing={3}>

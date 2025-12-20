@@ -98,10 +98,6 @@ export default function ResultPage() {
 						</Box>
 					</Stack>
 
-					<OrganizationsSection
-						managementCompany={currentAddress.managementCompany}
-						resourceSuppliers={currentAddress.resourceSuppliers}
-					/>
 
 					<ActionSummary
 						overpayment={currentAddress.potentialOverpayment}
@@ -110,6 +106,10 @@ export default function ResultPage() {
 						onAction={handleAction}
 					/>
 
+					<OrganizationsSection
+						managementCompany={currentAddress.managementCompany}
+						resourceSuppliers={currentAddress.resourceSuppliers}
+					/>
 					<MissingDataSection items={currentAddress.missingData} />
 
 					<Alert severity="info" variant="outlined" sx={{ borderRadius: 2 }}>

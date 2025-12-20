@@ -11,6 +11,7 @@ import {
 	TableCell,
 	TableHead,
 	TableRow,
+	TableContainer,
 	Typography,
 } from '@mui/material';
 import type { ServiceBlock } from '@/types/result';
@@ -221,49 +222,51 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 			</Box>
 
 			<Box mt={3}>
-				<Table size="small">
-					<TableHead>
-						<TableRow>
-							<TableCell>Дата</TableCell>
-							<TableCell>Предыдущее</TableCell>
-							<TableCell>Текущее</TableCell>
-							{!isUk ? (
-								<>
-									<TableCell>Тариф</TableCell>
-									<TableCell>Норматив</TableCell>
-								</>
-							) : null}
-							<TableCell>Ед. изм.</TableCell>
-							<TableCell>Начислено</TableCell>
-							<TableCell>Должно быть</TableCell>
-							<TableCell>Отклонение</TableCell>
-						</TableRow>
-					</TableHead>
-					<TableBody>
-						{service.rows.map((row) => {
-							const deviationPositive = row.deviation > 0;
-							return (
-								<TableRow key={`${service.key}-${row.date}`}>
-									<TableCell>{row.date}</TableCell>
-									<TableCell>{formatNullable(row.previous)}</TableCell>
-									<TableCell>{formatNullable(row.current)}</TableCell>
-									{!isUk ? (
-										<>
-											<TableCell>{formatTariff(row.tariff)}</TableCell>
-											<TableCell>{formatNullable(row.normative)}</TableCell>
-										</>
-									) : null}
-									<TableCell>{row.unit}</TableCell>
-									<TableCell>{formatCurrency(row.charged)}</TableCell>
-									<TableCell>{formatCurrency(row.expected)}</TableCell>
-									<TableCell sx={{ color: deviationPositive ? 'error.main' : 'success.main', fontWeight: 700 }}>
-										{deviationPositive ? formatCurrency(row.deviation) : '—'}
-									</TableCell>
-								</TableRow>
-							);
-						})}
-					</TableBody>
-				</Table>
+				<TableContainer sx={{ overflowX: 'auto' }}>
+					<Table size="small" sx={{ minWidth: 720 }}>
+						<TableHead>
+							<TableRow>
+								<TableCell>Дата</TableCell>
+								<TableCell>Предыдущее</TableCell>
+								<TableCell>Текущее</TableCell>
+								{!isUk ? (
+									<>
+										<TableCell>Тариф</TableCell>
+										<TableCell>Норматив</TableCell>
+									</>
+								) : null}
+								<TableCell>Ед. изм.</TableCell>
+								<TableCell>Начислено</TableCell>
+								<TableCell>Должно быть</TableCell>
+								<TableCell>Отклонение</TableCell>
+							</TableRow>
+						</TableHead>
+						<TableBody>
+							{service.rows.map((row) => {
+								const deviationPositive = row.deviation > 0;
+								return (
+									<TableRow key={`${service.key}-${row.date}`}>
+										<TableCell>{row.date}</TableCell>
+										<TableCell>{formatNullable(row.previous)}</TableCell>
+										<TableCell>{formatNullable(row.current)}</TableCell>
+										{!isUk ? (
+											<>
+												<TableCell>{formatTariff(row.tariff)}</TableCell>
+												<TableCell>{formatNullable(row.normative)}</TableCell>
+											</>
+										) : null}
+										<TableCell>{row.unit}</TableCell>
+										<TableCell>{formatCurrency(row.charged)}</TableCell>
+										<TableCell>{formatCurrency(row.expected)}</TableCell>
+										<TableCell sx={{ color: deviationPositive ? 'error.main' : 'success.main', fontWeight: 700 }}>
+											{deviationPositive ? formatCurrency(row.deviation) : '—'}
+										</TableCell>
+									</TableRow>
+								);
+							})}
+						</TableBody>
+					</Table>
+				</TableContainer>
 			</Box>
 
 			<Divider sx={{ my: 2 }} />

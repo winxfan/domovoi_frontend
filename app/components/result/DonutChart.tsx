@@ -95,7 +95,7 @@ export default function DonutChart({ data, total, potentialOverpayment }: DonutC
 				<Box 
                     sx={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                        gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
                         gap: 1.25,
                         width: '100%',
                     }}

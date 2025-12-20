@@ -24,12 +24,12 @@ export default function Footer() {
 	return (
 		<Box component="footer" sx={{ mt: 6, borderTop: '1px solid', borderColor: 'divider', py: 4 }}>
 			<Box sx={{ px: { xs: 2, md: 4 }, mt: 3, color: 'text.secondary', display: 'grid', rowGap: 1.25 }}>
-				<Typography variant="body2">© 2025, расшифровать-анализы.рф</Typography>
+				<Typography variant="body2">© 2025, жкх-понятно.рф</Typography>
 				<Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
 					ИП Резбаев Данил Эдуардович, ИНН 021904517407, ОГРНИП 325028002186815
 				</Typography>
 				<Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
-					Поддержка: <a href="mailto:hello@расшифровать-анализы.рф">hello@расшифровать-анализы.рф</a>
+					Поддержка: <a href="mailto:hello@жкх-понятно.рф">hello@жкх-понятно.рф</a>
 				</Typography>
 
 				<Box

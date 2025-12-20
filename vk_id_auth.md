@@ -37,7 +37,7 @@
 
       VKID.Config.init({
         app: 54356531,
-        redirectUrl: 'https://апи.расшифровать-анализы.рф/api/v1/auth/oauth/vk/callback',
+        redirectUrl: 'https://апи.жкх-понятно.рф/api/v1/auth/oauth/vk/callback',
         responseMode: VKID.ConfigResponseMode.Callback,
         source: VKID.ConfigSource.LOWCODE,
         scope: '', // Заполните нужными доступами по необходимости

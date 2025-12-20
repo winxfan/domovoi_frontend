@@ -44,7 +44,7 @@ export default function Header() {
 								display: 'block',
 							}}
 						>
-							расшифровать-анализы.рф
+							жкх-понятно.рф
 						</Typography>
 					</Box>
 				</Link>

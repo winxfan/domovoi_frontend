@@ -1,0 +1,132 @@
+[
+    {
+      "service_id": 1,
+      "code": "heat_capacity_reserve",
+      "name": "Резервная тепловая мощность"
+    },
+    {
+      "service_id": 2,
+      "code": "gas_natural",
+      "name": "Газ природный (население)"
+    },
+    {
+      "service_id": 3,
+      "code": "gas_lpg",
+      "name": "Газ сжиженный (население)"
+    },
+    {
+      "service_id": 4,
+      "code": "sewerage",
+      "name": "Водоотведение"
+    },
+    {
+      "service_id": 5,
+      "code": "hot_water_open",
+      "name": "Горячая вода (открытая система)"
+    },
+    {
+      "service_id": 6,
+      "code": "hot_water_closed",
+      "name": "Горячая вода (закрытая система)"
+    },
+    {
+      "service_id": 7,
+      "code": "drinking_water",
+      "name": "Питьевая вода"
+    },
+    {
+      "service_id": 8,
+      "code": "water_delivery",
+      "name": "Подвоз воды"
+    },
+    {
+      "service_id": 9,
+      "code": "thermal_energy",
+      "name": "Тепловая энергия (мощность)"
+    },
+    {
+      "service_id": 10,
+      "code": "heat_carrier",
+      "name": "Теплоноситель"
+    },
+    {
+      "service_id": 11,
+      "code": "technical_water",
+      "name": "Техническая вода"
+    },
+    {
+      "service_id": 12,
+      "code": "hot_water_transport",
+      "name": "Транспортировка горячей воды"
+    },
+    {
+      "service_id": 13,
+      "code": "drinking_water_transport",
+      "name": "Транспортировка питьевой воды"
+    },
+    {
+      "service_id": 14,
+      "code": "sewerage_transport",
+      "name": "Транспортировка сточных вод"
+    },
+    {
+      "service_id": 15,
+      "code": "technical_water_transport",
+      "name": "Транспортировка технической воды"
+    },
+    {
+      "service_id": 16,
+      "code": "electricity",
+      "name": "Электрическая энергия"
+    },
+    {
+      "service_id": 17,
+      "code": "kerosene",
+      "name": "Керосин"
+    },
+    {
+      "service_id": 18,
+      "code": "stove_fuel",
+      "name": "Печное бытовое топливо"
+    },
+    {
+      "service_id": 19,
+      "code": "solid_fuel",
+      "name": "Твердое топливо"
+    },
+    {
+      "service_id": 100,
+      "code": "maintenance_common",
+      "name": "Содержание общего имущества"
+    },
+    {
+      "service_id": 101,
+      "code": "current_repair",
+      "name": "Текущий ремонт"
+    },
+    {
+      "service_id": 102,
+      "code": "lift_maintenance",
+      "name": "Обслуживание лифта"
+    },
+    {
+      "service_id": 103,
+      "code": "mop_cleaning",
+      "name": "Уборка мест общего пользования"
+    },
+    {
+      "service_id": 104,
+      "code": "territory_maintenance",
+      "name": "Содержание придомовой территории"
+    },
+    {
+      "service_id": 105,
+      "code": "waste_removal",
+      "name": "Вывоз ТКО (Твёрдых коммунальных отходов)"
+    },
+    {
+      "service_id": 106,
+      "code": "intercom_maintenance",
+      "name": "Обслуживание домофона"
+    }
+  ]

@@ -1,0 +1,44 @@
+{
+    "address": "г. Москва, Ленинградский пр-т, д. 12, кв. 45",
+    "start_date": "2024-01-01",
+    "end_date": "2024-12-31",
+    "number_of_residents": 3,
+    "apartment_area": 50,
+    "apartment_number": 45,
+    "suspicious_check": {
+        "has_fio": false,
+        "has_address": false,
+        "has_personal_account": false,
+        "has_organization_name": false,
+        "has_organization_address": false,
+        "has_organization_inn": false,
+        "has_organization_ogrn": false
+    },
+    "organizations": [
+        {
+            "name": "ООО «Теплоэнерго»",
+            "type": "РСО",
+            "address": "г. Москва, Ленинградский пр-т, д. 12, кв. 45",
+            "inn": "1234567890",
+            "kpp": "1234567890",
+            "ogrn": "1234567890",
+            "okpo": "1234567890"
+        }
+    ],
+    "services": [
+        {
+            "service_id": 1,
+            "code": "hot_water",
+            "name": "Горячая вода",
+            "previous": 63.24,
+            "current": 67.24,
+            "normative": 3.45,
+            "scope_of_services": 1.25,
+            "amount": 63.24,
+            "recalculation_amount": 63.24,
+            "tariff": 63.24,
+            "is_odn": false,
+            "has_counter": false
+        }
+    ]
+}

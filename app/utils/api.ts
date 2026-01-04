@@ -113,23 +113,38 @@ export const getAvatarInfo = async (): Promise<AvatarInfo> => {
 export const createJob = async (params: {
 	image: File;
 	userId?: string;
+	userIp?: string;
 }): Promise<{ jobId: string; status: string; tokensLeft?: number }> => {
 	const formData = new FormData();
 	formData.append('image', params.image, params.image.name);
 	if (params.userId) {
 		formData.append('userId', params.userId);
+		formData.append('user_id', params.userId); // alias для бэка
 	}
 
-	const { data } = await axiosInstance.post<{ jobId: string; status: string; tokensLeft?: number }>(
-		'/api/v1/job',
-		formData,
-		{
-			headers: {
-				'Content-Type': 'multipart/form-data',
-			},
-		}
-	);
-	return data;
+	try {
+		console.log('[api:createJob] request', {
+			image: { name: params.image.name, size: params.image.size, type: params.image.type },
+			userId: params.userId,
+			userIp: params.userIp,
+		});
+		const { data } = await axiosInstance.post<{ jobId: string; status: string; tokensLeft?: number }>(
+			'/api/v1/job',
+			formData,
+			{
+				headers: {
+					'Content-Type': 'multipart/form-data',
+					// Передаём IP вручную, если он есть и не был установлен через interceptor
+					...(params.userIp ? { 'x-user-ip': params.userIp } : {}),
+				},
+			}
+		);
+		console.log('[api:createJob] response', data);
+		return data;
+	} catch (error) {
+		console.error('[api:createJob] failed', error);
+		throw error;
+	}
 };
 
 /**

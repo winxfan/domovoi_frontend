@@ -13,3 +13,5 @@ export const formatCurrency = (
 	return `${formatter.format(value)} ₽`;
 };
 
+
+

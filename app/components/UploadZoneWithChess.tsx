@@ -21,17 +21,14 @@ type AnalysisTypeTag = {
 };
 
 const ANALYSIS_TYPE_TAGS: ReadonlyArray<AnalysisTypeTag> = [
-  { label: 'Общий анализ крови', emoji: '🩸', bg: '#FFEBEE', color: '#C62828' },
-  { label: 'Биохимия', emoji: '🧪', bg: '#E3F2FD', color: '#1565C0' },
-  { label: 'Гормоны', emoji: '⚖️', bg: '#F3E5F5', color: '#6A1B9A' },
-  { label: 'Моча', emoji: '💧', bg: '#E0F7FA', color: '#00838F' },
-  { label: 'Гемоглобин', emoji: '🔴', bg: '#FFEBEE', color: '#C62828' },
-  { label: 'Холестерин', emoji: '📊', bg: '#FFF3E0', color: '#E65100' },
-  { label: 'Витамины', emoji: '💊', bg: '#E8F5E9', color: '#2E7D32' },
-  { label: 'Гормоны щитовидки', emoji: '🦋', bg: '#F1F8E9', color: '#558B2F' },
-  { label: 'Сахар', emoji: '🍬', bg: '#FFF9C4', color: '#F57F17' },
-  { label: 'Печень', emoji: '🫀', bg: '#E8EAF6', color: '#283593' },
-  { label: 'Почки', emoji: '🔵', bg: '#E0F2F1', color: '#00695C' },
+  { label: 'Горячая вода', emoji: '🚿', bg: '#E3F2FD', color: '#1565C0' },
+  { label: 'Холодная вода', emoji: '💧', bg: '#E0F7FA', color: '#006064' },
+  { label: 'Электроэнергия', emoji: '⚡️', bg: '#FFF3E0', color: '#E65100' },
+  { label: 'Отопление', emoji: '🔥', bg: '#FFEBEE', color: '#C62828' },
+  { label: 'Газ', emoji: '🟦', bg: '#E8F5E9', color: '#2E7D32' },
+  { label: 'Вывоз ТКО', emoji: '🗑️', bg: '#F3E5F5', color: '#6A1B9A' },
+  { label: 'Канализация', emoji: '🚰', bg: '#E8EAF6', color: '#283593' },
+  { label: 'Домофон/охрана', emoji: '🔐', bg: '#F1F8E9', color: '#33691E' },
 ] as const;
 
 async function urlToFile(url: string, name?: string): Promise<File> {
@@ -44,13 +41,25 @@ async function urlToFile(url: string, name?: string): Promise<File> {
 export default function UploadZoneWithChess({
   onSelect,
   exampleImages,
-  buttonLabel = 'Загрузить фото анализов ⚡️',
+  buttonLabel = 'Загрузить фото квитанции',
   backgroundOpacity = 0.5,
   disabled,
   loading,
 }: UploadZoneWithChessProps) {
   const [isDrag, setIsDrag] = useState(false);
   const isDisabled = Boolean(disabled || loading);
+
+  const handleSelectInternal = useCallback(
+    (file: File) => {
+      console.log('[UploadZoneWithChess] selected file', {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+      });
+      onSelect(file);
+    },
+    [onSelect],
+  );
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -62,7 +71,7 @@ export default function UploadZoneWithChess({
     setIsDrag(false);
     if (isDisabled) return;
     const file = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith('image/'));
-    if (file) onSelect(file);
+    if (file) handleSelectInternal(file);
   };
 
   const chessBg = useMemo(() => {
@@ -85,13 +94,19 @@ export default function UploadZoneWithChess({
       const file = await urlToFile(url);
       // Нормализуем файл: конвертируем WebP и другие неподдерживаемые форматы в JPEG
       const normalizedFile = await normalizeImageFile(file);
-      onSelect(normalizedFile);
+      console.log('[UploadZoneWithChess] example selected', {
+        name: normalizedFile.name,
+        size: normalizedFile.size,
+        type: normalizedFile.type,
+        from: url,
+      });
+      handleSelectInternal(normalizedFile);
     } catch (error) {
       console.error('Ошибка при загрузке примера изображения:', error);
       // Пробрасываем ошибку дальше, чтобы родительский компонент мог её обработать
       throw error;
     }
-  }, [isDisabled, onSelect]);
+  }, [handleSelectInternal, isDisabled]);
 
   return (
     <Box
@@ -114,7 +129,7 @@ export default function UploadZoneWithChess({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <Typography sx={{ fontWeight: 600, mb: 1, textAlign: 'center' }}>Расшифровываем все виды анализов:</Typography>
+      <Typography sx={{ fontWeight: 600, mb: 1, textAlign: 'center' }}>Проверяем все основные услуги ЖКХ:</Typography>
       <Box
         sx={{
           display: 'flex',
@@ -139,7 +154,7 @@ export default function UploadZoneWithChess({
       </Box>
 
       <FreeButton
-        onChange={onSelect}
+        onChange={handleSelectInternal}
         label={buttonLabel}
         fullWidth
         disabled={isDisabled}
@@ -201,7 +216,7 @@ export default function UploadZoneWithChess({
           }}
         >
           <CircularProgress />
-          <Typography color="text.secondary" sx={{ fontWeight: 600 }}>Обрабатываем анализы…</Typography>
+          <Typography color="text.secondary" sx={{ fontWeight: 600 }}>Обрабатываем квитанцию…</Typography>
         </Box>
       )}
     </Box>

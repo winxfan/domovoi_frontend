@@ -94,6 +94,11 @@ export default function HomeUploadSection() {
 		mutationFn: async (file: File) => {
 			// Нормализуем файл: конвертируем WebP и другие неподдерживаемые форматы в JPEG
 			const normalizedFile = await normalizeImageFile(file);
+			console.log('[HomeUploadSection] start createJob', {
+				original: { name: file.name, size: file.size, type: file.type },
+				normalized: { name: normalizedFile.name, size: normalizedFile.size, type: normalizedFile.type },
+				userId: user?.id,
+			});
 			
 			// Создаем preview URL
 			if (uploadedPreviewUrl) {
@@ -112,6 +117,7 @@ export default function HomeUploadSection() {
 			});
 		},
 		onSuccess: (payload) => {
+			console.log('[HomeUploadSection] createJob success', payload);
 			if (typeof payload.tokensLeft === 'number') {
 				setUser((prev) => (prev ? { ...prev, tokens: payload.tokensLeft } : prev));
 			}
@@ -128,6 +134,7 @@ export default function HomeUploadSection() {
 			setJobError(null);
 		},
 		onError: (error: unknown) => {
+			console.error('[HomeUploadSection] createJob error', error);
 			let message = 'Ошибка при создании задачи';
 			if (error instanceof AxiosError) {
 				if (error.response?.status === 402) {
@@ -150,24 +157,29 @@ export default function HomeUploadSection() {
 
 	const handleSelect = useCallback(
 		async (file: File) => {
-			if (!canSpendToken) {
-				setTopUpOpen(true);
-				return;
-			}
+			console.log('[HomeUploadSection] handleSelect', {
+				name: file.name,
+				size: file.size,
+				type: file.type,
+				tokens,
+				userId: user?.id,
+			});
 
 			setIsWorking(true);
 			setJobError(null);
 			setPollAttempt(0);
 
 			try {
+				console.log('[HomeUploadSection] send createJob request');
 				await createJobMutation.mutateAsync(file);
 			} catch {
 				// Ошибка уже обработана в onError
 			} finally {
+				console.log('[HomeUploadSection] handleSelect finished');
 				setIsWorking(false);
 			}
 		},
-		[canSpendToken, createJobMutation, user],
+		[createJobMutation, tokens, user],
 	);
 
 	return (

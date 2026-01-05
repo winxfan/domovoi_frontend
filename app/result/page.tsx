@@ -56,11 +56,15 @@ function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem): S
 			previous: svc.prevValue,
 			current: svc.value,
 			tariff: svc.tariff ?? meta?.formula ?? '—',
-			normative: svc.normative ?? svc.normativeValueInGisZkh ?? null,
+			tariffGis: svc.tariffValueInGisZkh ?? null,
+			normative: svc.normative ?? null,
+			normativeGis: svc.normativeValueInGisZkh ?? null,
 			unit: meta?.unit_name ?? 'ед.',
+			recalculation,
 			charged,
 			expected,
 			deviation,
+			typeCalculation: svc.typeCalculation ?? null,
 		};
 	});
 
@@ -122,6 +126,7 @@ export default function ResultPage() {
 
 	const addressData: AddressResult | null = useMemo(() => {
 		if (!jobData) return null;
+		const addressLabel = jobData.house?.address || `Задача ${jobData.id.slice(0, 8)}`;
 		const groups: Record<number, ApiJobService[]> = {};
 		jobData.services.forEach((svc) => {
 			const id = svc.utilityServiceId ?? 0;
@@ -152,7 +157,7 @@ export default function ResultPage() {
 		const managementCompany: OrganizationCard = {
 			name: jobData.user?.username ? `УК / пользователь ${jobData.user.username}` : 'Управляющая компания',
 			resourceType: 'УК',
-			region: '—',
+			region: jobData.house?.address ?? '—',
 			status: 'Не подтверждено',
 		};
 
@@ -166,7 +171,7 @@ export default function ResultPage() {
 
 		return {
 			id: jobData.id,
-			label: `Задача ${jobData.id.slice(0, 8)}`,
+			label: addressLabel,
 			period,
 			summaryStatus,
 			totalSpent,

@@ -70,6 +70,10 @@ export type JobWithServices = {
 		avatarId: number | null;
 	} | null;
 	receiptId: string | null;
+	house: {
+		id: string | null;
+		address: string | null;
+	} | null;
 	services: JobService[];
 };
 

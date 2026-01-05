@@ -22,7 +22,10 @@ type ServiceSectionProps = {
 	service: ServiceBlock;
 };
 
-const formatTariff = (value: number | string) => (typeof value === 'number' ? formatCurrency(value) : value);
+const formatTariff = (value: number | string | null | undefined) => {
+	if (value === null || value === undefined) return '—';
+	return typeof value === 'number' ? formatCurrency(value) : value;
+};
 
 const formatNullable = (value: string | number | null) => {
 	if (value === null || value === undefined) return '—';
@@ -51,6 +54,22 @@ const buildLinePath = (points: { x: number; y: number }[], width: number, height
 		.join(' ');
 };
 
+const TYPE_CALC_LABELS: Record<string, string> = {
+	'cu standards': 'По нормативу (1)',
+	'pu indications': 'По приборам учёта (2)',
+	'average monthly consumption': 'Среднее мес. потребление (3)',
+	'opu indications': 'По общедомовым приборам учёта (4)',
+	'standards without coef': 'Норматив без коэф. (5)',
+};
+
+const TYPE_CALC_COLOR: Record<string, 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'info' | 'error'> = {
+	'cu standards': 'info',
+	'pu indications': 'success',
+	'average monthly consumption': 'warning',
+	'opu indications': 'secondary',
+	'standards without coef': 'primary',
+};
+
 export default function ServiceSection({ service }: ServiceSectionProps) {
 	const hasIssues = service.issuesCount > 0 || service.overpayment > 0;
 	const meta = getServiceMetaById(service.serviceId);
@@ -59,8 +78,8 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 	const displayName = `${meta?.emoji ?? ''} ${meta?.name ?? service.name}${meta?.is_odn ? ' (ОДН)' : ''}`.trim();
 	const description = meta?.description ?? service.description;
 	const formula = meta?.formula ?? service.formula;
-
 	const isUk = providerType === 'УК';
+
 	const chartData = service.rows
 		.map((row) => {
 			const charged = toNumber(row.charged);
@@ -223,19 +242,19 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 
 			<Box mt={3}>
 				<TableContainer sx={{ overflowX: 'auto' }}>
-					<Table size="small" sx={{ minWidth: 720 }}>
+					<Table size="small" sx={{ minWidth: 1024 }}>
 						<TableHead>
 							<TableRow>
 								<TableCell>Дата</TableCell>
-								<TableCell>Предыдущее</TableCell>
-								<TableCell>Текущее</TableCell>
-								{!isUk ? (
-									<>
-										<TableCell>Тариф</TableCell>
-										<TableCell>Норматив</TableCell>
-									</>
-								) : null}
+								<TableCell>Тип расчёта</TableCell>
+								<TableCell>Пред. показание</TableCell>
+								<TableCell>Текущее показание</TableCell>
+								<TableCell>Тариф (квитанция)</TableCell>
+								<TableCell>Тариф (ГИС ЖКХ)</TableCell>
+								<TableCell>Норматив (квитанция)</TableCell>
+								<TableCell>Норматив (ГИС ЖКХ)</TableCell>
 								<TableCell>Ед. изм.</TableCell>
+								<TableCell>Перерасчёт</TableCell>
 								<TableCell>Начислено</TableCell>
 								<TableCell>Должно быть</TableCell>
 								<TableCell>Отклонение</TableCell>
@@ -244,18 +263,34 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 						<TableBody>
 							{service.rows.map((row) => {
 								const deviationPositive = row.deviation > 0;
+								const typeLabel =
+									(row.typeCalculation && TYPE_CALC_LABELS[row.typeCalculation.toLowerCase()]) || row.typeCalculation || '—';
+								const typeColor =
+									(row.typeCalculation && TYPE_CALC_COLOR[row.typeCalculation.toLowerCase()]) || 'default';
 								return (
 									<TableRow key={`${service.key}-${row.date}`}>
 										<TableCell>{row.date}</TableCell>
+										<TableCell>
+											{row.typeCalculation ? (
+												<Chip
+													label={typeLabel}
+													variant="outlined"
+													size="small"
+													color={typeColor}
+													sx={{ fontWeight: 600 }}
+												/>
+											) : (
+												'—'
+											)}
+										</TableCell>
 										<TableCell>{formatNullable(row.previous)}</TableCell>
 										<TableCell>{formatNullable(row.current)}</TableCell>
-										{!isUk ? (
-											<>
-												<TableCell>{formatTariff(row.tariff)}</TableCell>
-												<TableCell>{formatNullable(row.normative)}</TableCell>
-											</>
-										) : null}
+										<TableCell>{formatTariff(row.tariff)}</TableCell>
+										<TableCell>{formatTariff(row.tariffGis ?? null)}</TableCell>
+										<TableCell>{formatNullable(row.normative)}</TableCell>
+										<TableCell>{formatNullable(row.normativeGis ?? null)}</TableCell>
 										<TableCell>{row.unit}</TableCell>
+										<TableCell>{row.recalculation ? formatCurrency(row.recalculation) : '—'}</TableCell>
 										<TableCell>{formatCurrency(row.charged)}</TableCell>
 										<TableCell>{formatCurrency(row.expected)}</TableCell>
 										<TableCell sx={{ color: deviationPositive ? 'error.main' : 'success.main', fontWeight: 700 }}>

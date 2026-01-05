@@ -41,6 +41,10 @@ export type ApiJob = {
 	updatedAt: string | null;
 	user: ApiJobUser | null;
 	receiptId: string | null;
+	house: {
+		id: string | null;
+		address: string | null;
+	} | null;
 	services: ApiJobService[];
 };
 
@@ -55,11 +59,15 @@ export type ServiceTableRow = {
 	previous: string | number | null;
 	current: string | number | null;
 	tariff: number | string;
+	tariffGis?: number | string | null;
 	normative: string | number | null;
+	normativeGis?: string | number | null;
 	unit: string;
+	recalculation?: number;
 	charged: number;
 	expected: number;
 	deviation: number;
+	typeCalculation?: string | null;
 };
 
 export type ServiceBlock = {

@@ -31,6 +31,48 @@ export type JobInfo = {
 	errorMessage?: string | null;
 };
 
+export type JobService = {
+	id: string;
+	normative: string | null;
+	normativeValueInGisZkh: string | null;
+	value: string | null;
+	prevValue: string | null;
+	consumption: string | null;
+	scope: string | null;
+	amount: string | null;
+	recalculationAmount: string | null;
+	tariff: string | null;
+	tariffValueInGisZkh: string | null;
+	utilityServiceCode: string | null;
+	utilityServiceId: number | null;
+	startDate: string | null;
+	endDate: string | null;
+	typeCalculation: string | null;
+	houseId: string | null;
+	apartmentId: string | null;
+	organizationId: string | null;
+	normativeId: string | null;
+	tariffId: string | null;
+	normativeStatus: string | null;
+	tariffStatus: string | null;
+	isOdn: boolean;
+	isCalculate: boolean;
+};
+
+export type JobWithServices = {
+	id: string;
+	userId: string | null;
+	createdAt: string | null;
+	updatedAt: string | null;
+	user: {
+		id: string;
+		username: string;
+		avatarId: number | null;
+	} | null;
+	receiptId: string | null;
+	services: JobService[];
+};
+
 export type PaymentIntentResponse = {
 	id: string;
 	provider: string;
@@ -152,6 +194,14 @@ export const createJob = async (params: {
  */
 export const getJobStatus = async (jobId: string): Promise<JobInfo> => {
 	const { data } = await axiosInstance.get<JobInfo>(`/api/v1/job/${jobId}`);
+	return data;
+};
+
+/**
+ * Получение задачи с услугами (новая ручка /job/{job_id})
+ */
+export const getJobWithServices = async (jobId: string): Promise<JobWithServices> => {
+	const { data } = await axiosInstance.get<JobWithServices>(`/api/v1/job/${jobId}`);
 	return data;
 };
 

@@ -2,46 +2,218 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { AlertColor } from '@mui/material';
-import { Alert, Box, Container, Snackbar, Stack, Typography } from '@mui/material';
-import AddressSelector from '@/components/result/AddressSelector';
-import ProcessingState from '@/components/result/ProcessingState';
+import { Alert, Box, CircularProgress, Container, Snackbar, Stack, Typography } from '@mui/material';
+import { useSearchParams } from 'next/navigation';
 import ResultHero from '@/components/result/ResultHero';
 import ServiceSection from '@/components/result/ServiceSection';
 import OrganizationsSection from '@/components/result/OrganizationsSection';
 import ActionSummary from '@/components/result/ActionSummary';
 import MissingDataSection from '@/components/result/MissingDataSection';
-import type { AddressResult, ResultMock } from '@/types/result';
-import mockData from '../../mock.json';
+import type { AddressResult, ApiJob, ApiJobService, ServiceBlock, OrganizationCard } from '@/types/result';
+import { getJobWithServices } from '@/utils/api';
+import serviceNames from '@/servicesNames.json';
+import { formatCurrency } from '@/utils/format';
 
-const typedMock = mockData as ResultMock;
+type ServiceNameItem = {
+	service_id: number;
+	code: string;
+	name: string;
+	unit_code: string;
+	unit_name: string;
+	emoji: string;
+	formula: string;
+	description: string;
+	is_odn: boolean;
+	provider_type: string;
+};
+
+const parseNumber = (value: string | number | null | undefined): number | null => {
+	if (value === null || value === undefined) return null;
+	const num = typeof value === 'number' ? value : Number(String(value).replace(/\s+/g, '').replace(',', '.'));
+	return Number.isFinite(num) ? num : null;
+};
+
+const formatDate = (value: string | null | undefined) => {
+	if (!value) return '—';
+	try {
+		return new Date(value).toLocaleDateString('ru-RU');
+	} catch {
+		return value;
+	}
+};
+
+function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem): ServiceBlock {
+	const first = svcGroup[0];
+	const period = `${formatDate(first.startDate)} — ${formatDate(first.endDate)}`;
+	const rows = svcGroup.map<ServiceBlock['rows'][number]>((svc) => {
+		const charged = parseNumber(svc.amount) ?? 0;
+		const recalculation = parseNumber(svc.recalculationAmount) ?? 0;
+		const expected = charged - recalculation;
+		const deviation = recalculation > 0 ? recalculation : 0;
+
+		return {
+			date: `${formatDate(svc.startDate)} — ${formatDate(svc.endDate)}`,
+			previous: svc.prevValue,
+			current: svc.value,
+			tariff: svc.tariff ?? meta?.formula ?? '—',
+			normative: svc.normative ?? svc.normativeValueInGisZkh ?? null,
+			unit: meta?.unit_name ?? 'ед.',
+			charged,
+			expected,
+			deviation,
+		};
+	});
+
+	const overpayment = svcGroup.reduce((acc, svc) => {
+		const recalculation = parseNumber(svc.recalculationAmount);
+		return acc + (recalculation && recalculation > 0 ? recalculation : 0);
+	}, 0);
+
+	const issuesCount = svcGroup.reduce((acc, svc) => {
+		const hasIssue =
+			(svc.normativeStatus && svc.normativeStatus !== 'matched') ||
+			(svc.tariffStatus && svc.tariffStatus !== 'matched') ||
+			overpayment > 0;
+		return acc + (hasIssue ? 1 : 0);
+	}, 0);
+
+	const providerType = meta?.provider_type ?? 'РСО';
+
+	return {
+		key: meta?.code ?? first.utilityServiceCode ?? `service-${meta?.service_id ?? '0'}`,
+		name: meta?.name ?? first.utilityServiceCode ?? 'Услуга',
+		serviceId: meta?.service_id ?? first.utilityServiceId ?? undefined,
+		issuesCount,
+		overpayment,
+		provider: providerType === 'УК' ? 'Управляющая компания' : 'Ресурсоснабжающая организация',
+		period,
+		description: meta?.description ?? 'Описание услуги отсутствует',
+		formula: meta?.formula ?? 'По данным квитанции',
+		unitName: meta?.unit_name,
+		isOdn: meta?.is_odn,
+		providerType,
+		emoji: meta?.emoji,
+		rows,
+		reason:
+			first.normativeStatus && first.normativeStatus !== 'matched'
+				? `Норматив: ${first.normativeStatus}`
+				: first.tariffStatus && first.tariffStatus !== 'matched'
+					? `Тариф: ${first.tariffStatus}`
+					: 'Отклонение в начислениях',
+		source: 'ГИС ЖКХ',
+	};
+}
 
 export default function ResultPage() {
-	const [selectedAddressId, setSelectedAddressId] = useState<string>(typedMock.addresses[0]?.id ?? '');
-	const [isProcessing, setIsProcessing] = useState(typedMock.status === 'processing');
+	const searchParams = useSearchParams();
+	const [jobData, setJobData] = useState<ApiJob | null>(null);
+	const [jobError, setJobError] = useState<string | null>(null);
+	const [loading, setLoading] = useState(false);
 	const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: AlertColor }>({
 		open: false,
 		message: '',
 		severity: 'info',
 	});
+	const [selectedAddressId, setSelectedAddressId] = useState<string>('');
 
-	const currentAddress: AddressResult | undefined = useMemo(
-		() => typedMock.addresses.find((address) => address.id === selectedAddressId) ?? typedMock.addresses[0],
-		[selectedAddressId],
-	);
-
-	useEffect(() => {
-		if (typedMock.status === 'processing') {
-			const timer = setTimeout(() => setIsProcessing(false), 900);
-			return () => clearTimeout(timer);
-		}
-		return undefined;
+	const serviceNamesMap = useMemo(() => {
+		return new Map<number, ServiceNameItem>(serviceNames.map((s) => [s.service_id, s as ServiceNameItem]));
 	}, []);
 
+	const addressData: AddressResult | null = useMemo(() => {
+		if (!jobData) return null;
+		const groups: Record<number, ApiJobService[]> = {};
+		jobData.services.forEach((svc) => {
+			const id = svc.utilityServiceId ?? 0;
+			if (!groups[id]) groups[id] = [];
+			groups[id].push(svc);
+		});
+
+		const services: ServiceBlock[] = Object.entries(groups).map(([idStr, list]) => {
+			const id = Number(idStr);
+			const meta = serviceNamesMap.get(id) || serviceNamesMap.get(0);
+			return buildServiceBlock(list, meta);
+		});
+
+		const totalSpent = services.reduce((acc, svc) => acc + svc.rows.reduce((rAcc, row) => rAcc + row.charged, 0), 0);
+		const potentialOverpayment = services.reduce((acc, svc) => acc + svc.overpayment, 0);
+		const servicesWithIssues = services.filter((s) => s.issuesCount > 0 || s.overpayment > 0).length;
+		const donut = services.map((svc) => ({
+			label: svc.name,
+			value: svc.rows.reduce((rAcc, row) => rAcc + row.charged, 0),
+			color: undefined,
+		}));
+
+		const summaryStatus: AddressResult['summaryStatus'] =
+			servicesWithIssues === 0 ? 'ok' : potentialOverpayment > 0 ? 'warning' : 'warning';
+
+		const period = `${formatDate(jobData.createdAt)} — ${formatDate(jobData.updatedAt)}`;
+
+		const managementCompany: OrganizationCard = {
+			name: jobData.user?.username ? `УК / пользователь ${jobData.user.username}` : 'Управляющая компания',
+			resourceType: 'УК',
+			region: '—',
+			status: 'Не подтверждено',
+		};
+
+		const resourceSuppliers: OrganizationCard[] = services.map((svc) => ({
+			name: svc.name,
+			resourceType: svc.providerType,
+			region: '—',
+			status: svc.issuesCount > 0 ? 'Требует проверки' : 'Ок',
+			comment: svc.overpayment > 0 ? `Переплата ~ ${formatCurrency(svc.overpayment)}` : undefined,
+		}));
+
+		return {
+			id: jobData.id,
+			label: `Задача ${jobData.id.slice(0, 8)}`,
+			period,
+			summaryStatus,
+			totalSpent,
+			potentialOverpayment,
+			servicesWithIssues,
+			donut,
+			services,
+			managementCompany,
+			resourceSuppliers,
+			missingData: [],
+		};
+	}, [jobData, serviceNamesMap]);
+
 	useEffect(() => {
-		if (!selectedAddressId && typedMock.addresses.length) {
-			setSelectedAddressId(typedMock.addresses[0].id);
+		const jobId = searchParams.get('jobId');
+		if (!jobId) {
+			setJobError('Не передан jobId в запросе');
+			return;
 		}
-	}, [selectedAddressId]);
+
+		let isMounted = true;
+		setLoading(true);
+		(async () => {
+			try {
+				const data = await getJobWithServices(jobId);
+				if (isMounted) {
+					setJobData(data);
+					setSelectedAddressId(data.id);
+					setJobError(null);
+					setSnackbar({ open: true, message: 'Данные задачи загружены', severity: 'info' });
+				}
+			} catch (error) {
+				if (isMounted) {
+					console.error('[ResultPage] failed to load job', error);
+					setJobError('Не удалось загрузить данные задачи');
+					setJobData(null);
+					setSnackbar({ open: true, message: 'Не удалось загрузить задачу', severity: 'error' });
+				}
+			} finally {
+				if (isMounted) setLoading(false);
+			}
+		})();
+
+		return () => {
+			isMounted = false;
+		};
+	}, [searchParams]);
 
 	const handleAction = (message: string) => {
 		setSnackbar({ open: true, message, severity: 'info' });
@@ -49,22 +221,23 @@ export default function ResultPage() {
 
 	const handleCloseSnackbar = () => setSnackbar((prev) => ({ ...prev, open: false }));
 
-	if (!typedMock.addresses.length) {
+	if (loading) {
 		return (
 			<Container maxWidth="lg" sx={{ py: 6 }}>
-				<Alert severity="warning">Нет данных для отображения результатов.</Alert>
+				<Stack spacing={2} alignItems="center">
+					<CircularProgress />
+					<Typography color="text.secondary">Загружаем результаты…</Typography>
+				</Stack>
 			</Container>
 		);
 	}
 
-	if (isProcessing) {
-		return <ProcessingState message={typedMock.processingMessage} />;
-	}
-
-	if (!currentAddress) {
+	if (jobError || !jobData || !addressData) {
 		return (
 			<Container maxWidth="lg" sx={{ py: 6 }}>
-				<Alert severity="error">Не удалось определить выбранный адрес</Alert>
+				<Alert severity="error" sx={{ borderRadius: 2 }}>
+					{jobError || 'Нет данных по задаче'}
+				</Alert>
 			</Container>
 		);
 	}
@@ -80,10 +253,10 @@ export default function ResultPage() {
 					</Stack>
 
 					<ResultHero
-						address={currentAddress}
-						addressesCount={typedMock.addresses.length}
-						addresses={typedMock.addresses.map((address) => ({ id: address.id, label: address.label }))}
-						selectedAddressId={currentAddress.id}
+						address={addressData}
+						addressesCount={1}
+						addresses={[{ id: addressData.id, label: addressData.label }]}
+						selectedAddressId={selectedAddressId || addressData.id}
 						onChangeAddress={setSelectedAddressId}
 					/>
 
@@ -92,25 +265,25 @@ export default function ResultPage() {
 							Услуги и начисления
 						</Typography>
 						<Box display="grid" gap={2.5}>
-							{currentAddress.services.map((service) => (
+							{addressData.services.map((service) => (
 								<ServiceSection key={service.key} service={service} />
 							))}
 						</Box>
 					</Stack>
 
-
 					<ActionSummary
-						overpayment={currentAddress.potentialOverpayment}
-						period={currentAddress.period}
-						address={currentAddress.label}
+						overpayment={addressData.potentialOverpayment}
+						period={addressData.period}
+						address={addressData.label}
 						onAction={handleAction}
+						reason={addressData.services.find((s) => s.overpayment > 0)?.reason}
 					/>
 
 					<OrganizationsSection
-						managementCompany={currentAddress.managementCompany}
-						resourceSuppliers={currentAddress.resourceSuppliers}
+						managementCompany={addressData.managementCompany}
+						resourceSuppliers={addressData.resourceSuppliers}
 					/>
-					<MissingDataSection items={currentAddress.missingData} />
+					<MissingDataSection items={addressData.missingData} />
 
 					<Alert severity="info" variant="outlined" sx={{ borderRadius: 2 }}>
 						Данные основаны на открытых источниках (ГИС ЖКХ). Информация носит справочный характер и не является

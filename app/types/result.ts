@@ -1,5 +1,49 @@
 export type SummaryStatus = 'ok' | 'warning' | 'error';
 
+export type ApiJobService = {
+	id: string;
+	normative: string | null;
+	normativeValueInGisZkh: string | null;
+	value: string | null;
+	prevValue: string | null;
+	consumption: string | null;
+	scope: string | null;
+	amount: string | null;
+	recalculationAmount: string | null;
+	tariff: string | null;
+	tariffValueInGisZkh: string | null;
+	utilityServiceCode: string | null;
+	utilityServiceId: number | null;
+	startDate: string | null;
+	endDate: string | null;
+	typeCalculation: string | null;
+	houseId: string | null;
+	apartmentId: string | null;
+	organizationId: string | null;
+	normativeId: string | null;
+	tariffId: string | null;
+	normativeStatus: string | null;
+	tariffStatus: string | null;
+	isOdn: boolean;
+	isCalculate: boolean;
+};
+
+export type ApiJobUser = {
+	id: string;
+	username: string;
+	avatarId: number | null;
+};
+
+export type ApiJob = {
+	id: string;
+	userId: string | null;
+	createdAt: string | null;
+	updatedAt: string | null;
+	user: ApiJobUser | null;
+	receiptId: string | null;
+	services: ApiJobService[];
+};
+
 export type DonutSlice = {
 	label: string;
 	value: number;

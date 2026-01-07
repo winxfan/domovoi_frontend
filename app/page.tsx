@@ -26,7 +26,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
 	title: 'Верните деньги за коммунальные услуги — проверка квитанций Домовой.рф',
-	description:
+		description:
 		'Домовой.рф проверяет квитанции ЖКХ по закону, показывает ошибки и возможную переплату за 3 года. Загрузите квитанции без регистрации и узнайте, можно ли вернуть деньги.',
 };
 
@@ -195,8 +195,8 @@ function BulletList({ items }: { items: string[] }) {
 
 function HeroSection() {
 	return (
-		<Box sx={{ py: { xs: 5, md: 8 } }}>
-			<Container maxWidth="lg">
+			<Box sx={{ py: { xs: 5, md: 8 } }}>
+				<Container maxWidth="lg">
 				<Grid container spacing={4} alignItems="center">
 					<Grid item xs={12} md={6}>
 						<Stack spacing={2.5}>
@@ -208,14 +208,14 @@ function HeroSection() {
 							</Typography>
 							<Typography variant="body2" color="text.secondary">
 								На основе открытых данных ГИС ЖКХ и Постановления Правительства №354
-							</Typography>
+					</Typography>
 							<Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="flex-start">
 								<Button variant="contained" size="large" href="#hero-upload">
 									Загрузить квитанции и проверить
 								</Button>
 								<Typography variant="body2" color="text.secondary">
 									Без регистрации и ограничений
-								</Typography>
+					</Typography>
 							</Stack>
 						</Stack>
 					</Grid>
@@ -304,7 +304,7 @@ function WhatServiceDoes() {
 					</Grid>
 				</Grid>
 			</Container>
-		</Box>
+					</Box>
 	);
 }
 
@@ -324,15 +324,15 @@ function ServicesScope() {
 				<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
 					Эти ограничения установлены действующим законодательством
 				</Typography>
-			</Container>
-		</Box>
+				</Container>
+			</Box>
 	);
 }
 
 function LimitationNotice() {
 	return (
-		<Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.paper' }}>
-			<Container maxWidth="lg">
+			<Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.paper' }}>
+				<Container maxWidth="lg">
 				<Card
 					sx={{
 						borderRadius: 3,
@@ -359,14 +359,14 @@ function LimitationNotice() {
 						</Stack>
 					</Stack>
 				</Card>
-			</Container>
-		</Box>
+				</Container>
+			</Box>
 	);
 }
 
 function DeliverablesSection() {
 	return (
-		<Box sx={{ py: { xs: 5, md: 8 } }}>
+			<Box sx={{ py: { xs: 5, md: 8 } }}>
 			<Container maxWidth="lg">
 				<SectionTitle>Что вы получите после проверки</SectionTitle>
 				<Grid container spacing={2}>
@@ -419,15 +419,15 @@ function StepsSection() {
 				<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
 					Деньги возвращаются в виде уменьшения будущих начислений
 				</Typography>
-			</Container>
-		</Box>
+				</Container>
+			</Box>
 	);
 }
 
 function DocumentsSection() {
 	return (
-		<Box sx={{ py: { xs: 5, md: 8 } }}>
-			<Container maxWidth="lg">
+			<Box sx={{ py: { xs: 5, md: 8 } }}>
+				<Container maxWidth="lg">
 				<SectionTitle>Какие документы могут понадобиться</SectionTitle>
 				<BulletList items={documentsList} />
 				<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
@@ -492,8 +492,8 @@ function FinalCTA() {
 						</Button>
 					</Stack>
 				</Card>
-			</Container>
-		</Box>
+				</Container>
+			</Box>
 	);
 }
 

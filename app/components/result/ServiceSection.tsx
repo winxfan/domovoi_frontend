@@ -75,7 +75,8 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 	const meta = getServiceMetaById(service.serviceId);
 	const providerType = service.providerType ?? meta?.provider_type;
 	const unitName = service.unitName ?? meta?.unit_name ?? service.rows[0]?.unit ?? '';
-	const displayName = `${meta?.emoji ?? ''} ${meta?.name ?? service.name}${meta?.is_odn ? ' (ОДН)' : ''}`.trim();
+	const isOdn = service.isOdn ?? meta?.is_odn ?? false;
+	const displayName = `${meta?.emoji ?? ''} ${meta?.name ?? service.name}${isOdn ? ' (ОДН)' : ''}`.trim();
 	const description = meta?.description ?? service.description;
 	const formula = meta?.formula ?? service.formula;
 	const isUk = providerType === 'УК';
@@ -241,7 +242,7 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 			</Box>
 
 			<Box mt={3}>
-				<TableContainer sx={{ overflowX: 'auto', width: '100%', maxWidth: '100%' }}>
+				<TableContainer sx={{ overflowX: 'auto', width: '100%', maxWidth: '1200px' }}>
 					<Table size="small" sx={{ minWidth: 1024 }}>
 						<TableHead>
 							<TableRow>

@@ -11,7 +11,18 @@ type DonutChartProps = {
 	potentialOverpayment: number;
 };
 
-const fallbackColors = ['#7B6BFF', '#2CE7FF', '#355CFF', '#FF8F8F', '#6BFF8A', '#2E2E65'];
+const fallbackColors = [
+	'#7B6BFF',
+	'#2CE7FF',
+	'#355CFF',
+	'#FF8F8F',
+	'#6BFF8A',
+	'#2E2E65',
+	'#FFB347',
+	'#00C49F',
+	'#FF6B6B',
+	'#4ECDC4',
+];
 
 export default function DonutChart({ data, total, potentialOverpayment }: DonutChartProps) {
 	const { gradient } = useMemo(() => {

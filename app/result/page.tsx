@@ -86,7 +86,7 @@ const formatDate = (value: string | null | undefined) => {
 	}
 };
 
-function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem): ServiceBlock {
+function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem, isOdnOverride?: boolean): ServiceBlock {
 	const first = svcGroup[0];
 	const period = `${formatDate(first.startDate)} — ${formatDate(first.endDate)}`;
 	const rows = svcGroup.map<ServiceBlock['rows'][number]>((svc) => {
@@ -123,10 +123,11 @@ function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem): S
 	}, 0);
 
 	const providerType = meta?.provider_type ?? 'РСО';
+	const isOdn = typeof isOdnOverride === 'boolean' ? isOdnOverride : meta?.is_odn;
 
 	return {
 		key: meta?.code ?? first.utilityServiceCode ?? `service-${meta?.service_id ?? '0'}`,
-		name: meta?.name ?? first.utilityServiceCode ?? 'Услуга',
+		name: `${meta?.name ?? first.utilityServiceCode ?? 'Услуга'}${isOdn ? ' (ОДН)' : ''}`,
 		serviceId: meta?.service_id ?? first.utilityServiceId ?? undefined,
 		issuesCount,
 		overpayment,
@@ -135,7 +136,7 @@ function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem): S
 		description: meta?.description ?? 'Описание услуги отсутствует',
 		formula: meta?.formula ?? 'По данным квитанции',
 		unitName: meta?.unit_name,
-		isOdn: meta?.is_odn,
+		isOdn: isOdn,
 		providerType,
 		emoji: meta?.emoji,
 		rows,
@@ -168,26 +169,40 @@ export default function ResultPage() {
 	const addressData: AddressResult | null = useMemo(() => {
 		if (!jobData) return null;
 		const addressLabel = jobData.house?.address || `Задача ${jobData.id.slice(0, 8)}`;
-		const groups: Record<number, ApiJobService[]> = {};
+		const groups: Record<string, { list: ApiJobService[]; serviceId: number; isOdn: boolean }> = {};
 		jobData.services.forEach((svc) => {
-			const id = svc.utilityServiceId ?? 0;
-			if (!groups[id]) groups[id] = [];
-			groups[id].push(svc);
+			const serviceId = svc.utilityServiceId ?? 0;
+			const isOdn = Boolean(svc.isOdn);
+			const key = `${serviceId}-${isOdn ? 'odn' : 'main'}`;
+			if (!groups[key]) groups[key] = { list: [], serviceId, isOdn };
+			groups[key].list.push(svc);
 		});
 
-		const services: ServiceBlock[] = Object.entries(groups).map(([idStr, list]) => {
-			const id = Number(idStr);
-			const meta = serviceNamesMap.get(id) || serviceNamesMap.get(0);
-			return buildServiceBlock(list, meta);
+		const services: ServiceBlock[] = Object.values(groups).map(({ serviceId, list, isOdn }) => {
+			const meta = serviceNamesMap.get(serviceId) || serviceNamesMap.get(0);
+			return buildServiceBlock(list, meta, isOdn);
 		});
 
 		const totalSpent = services.reduce((acc, svc) => acc + svc.rows.reduce((rAcc, row) => rAcc + row.charged, 0), 0);
 		const potentialOverpayment = services.reduce((acc, svc) => acc + svc.overpayment, 0);
 		const servicesWithIssues = services.filter((s) => s.issuesCount > 0 || s.overpayment > 0).length;
-		const donut = services.map((svc) => ({
+		const fallbackPalette = [
+			'#7B6BFF',
+			'#2CE7FF',
+			'#355CFF',
+			'#FF8F8F',
+			'#6BFF8A',
+			'#2E2E65',
+			'#FFB347',
+			'#00C49F',
+			'#FF6B6B',
+			'#4ECDC4',
+		];
+
+		const donut = services.map((svc, idx) => ({
 			label: svc.name,
 			value: svc.rows.reduce((rAcc, row) => rAcc + row.charged, 0),
-			color: undefined,
+			color: fallbackPalette[idx % fallbackPalette.length],
 		}));
 
 		const summaryStatus: AddressResult['summaryStatus'] =
@@ -328,7 +343,10 @@ export default function ResultPage() {
 							Услуги и начисления
 						</Typography>
 						<Box display="grid" gap={2.5}>
-							{addressData.services.map((service) => (
+							{addressData.services
+								.slice()
+								.sort((a, b) => Number(a.isOdn) - Number(b.isOdn))
+								.map((service) => (
 								<ServiceSection key={service.key} service={service} />
 							))}
 						</Box>

@@ -4,8 +4,8 @@ import { Grid, Paper, Stack, Typography, Chip, Box } from '@mui/material';
 import type { OrganizationCard } from '@/types/result';
 
 type OrganizationsSectionProps = {
-	managementCompany: OrganizationCard;
-	resourceSuppliers: OrganizationCard[];
+	managementCompany?: OrganizationCard | null;
+	resourceSuppliers?: OrganizationCard[];
 };
 
 const renderCard = (org: OrganizationCard) => (
@@ -56,31 +56,38 @@ const renderCard = (org: OrganizationCard) => (
 );
 
 export default function OrganizationsSection({ managementCompany, resourceSuppliers }: OrganizationsSectionProps) {
+	if (!managementCompany && (!resourceSuppliers || resourceSuppliers.length === 0)) {
+		return null;
+	}
 	return (
 		<Stack spacing={3}>
-			<Stack spacing={1}>
-				<Typography variant="h5" sx={{ fontWeight: 700 }}>
-					Управляющая организация
-				</Typography>
-				{renderCard(managementCompany)}
-			</Stack>
+			{managementCompany ? (
+				<Stack spacing={1}>
+					<Typography variant="h5" sx={{ fontWeight: 700 }}>
+						Управляющая организация
+					</Typography>
+					{renderCard(managementCompany)}
+				</Stack>
+			) : null}
 
-			<Stack spacing={1}>
-				<Typography variant="h5" sx={{ fontWeight: 700 }}>
-					Ресурсоснабжающие организации
-				</Typography>
-				<Box
-					sx={{
-						display: 'grid',
-						gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' },
-						gap: 2,
-					}}
-				>
-					{resourceSuppliers.map((org) => (
-						<Box key={`${org.name}-${org.resourceType ?? org.region ?? 'org'}`}>{renderCard(org)}</Box>
-					))}
-				</Box>
-			</Stack>
+			{resourceSuppliers && resourceSuppliers.length > 0 ? (
+				<Stack spacing={1}>
+					<Typography variant="h5" sx={{ fontWeight: 700 }}>
+						Ресурсоснабжающие организации
+					</Typography>
+					<Box
+						sx={{
+							display: 'grid',
+							gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' },
+							gap: 2,
+						}}
+					>
+						{resourceSuppliers.map((org) => (
+							<Box key={`${org.name}-${org.resourceType ?? org.region ?? 'org'}`}>{renderCard(org)}</Box>
+						))}
+					</Box>
+				</Stack>
+			) : null}
 		</Stack>
 	);
 }

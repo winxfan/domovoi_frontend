@@ -241,7 +241,7 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 			</Box>
 
 			<Box mt={3}>
-				<TableContainer sx={{ overflowX: 'auto' }}>
+				<TableContainer sx={{ overflowX: 'auto', width: '100%', maxWidth: '100%' }}>
 					<Table size="small" sx={{ minWidth: 1024 }}>
 						<TableHead>
 							<TableRow>

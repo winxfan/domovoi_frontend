@@ -34,6 +34,33 @@ export type ApiJobUser = {
 	avatarId: number | null;
 };
 
+export type ApiOrganization = {
+	id: string;
+	fullName?: string | null;
+	shortName?: string | null;
+	legalAddress?: string | null;
+	actualAddress?: string | null;
+	inn?: string | null;
+	ogrn?: string | null;
+	kpp?: string | null;
+	website?: string | null;
+	phone?: string | null;
+	email?: string | null;
+	orgType?: string | null;
+	orgSubtype?: string | null;
+	administrativeTerritory?: string | null;
+	administrativeTerritoryOktmCode?: string | null;
+	isSuspicious?: boolean | null;
+	suspicionReason?: string | null;
+	suspicionScore?: number | null;
+	licenseNumber?: string | null;
+	licenseIssuedDate?: string | null;
+	licenseExpiryDate?: string | null;
+	description?: string | null;
+	createdAt?: string | null;
+	updatedAt?: string | null;
+};
+
 export type ApiJob = {
 	id: string;
 	userId: string | null;
@@ -45,6 +72,8 @@ export type ApiJob = {
 		id: string | null;
 		address: string | null;
 	} | null;
+	managementCompany: ApiOrganization | null;
+	organizations: ApiOrganization[];
 	services: ApiJobService[];
 };
 
@@ -99,6 +128,7 @@ export type OrganizationCard = {
 	status: string;
 	contacts?: string;
 	comment?: string;
+	license?: string;
 };
 
 export type AddressResult = {
@@ -111,8 +141,8 @@ export type AddressResult = {
 	servicesWithIssues: number;
 	donut: DonutSlice[];
 	services: ServiceBlock[];
-	managementCompany: OrganizationCard;
-	resourceSuppliers: OrganizationCard[];
+	managementCompany?: OrganizationCard | null;
+	resourceSuppliers?: OrganizationCard[];
 	missingData: string[];
 };
 

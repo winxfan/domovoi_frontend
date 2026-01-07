@@ -9,7 +9,14 @@ import ServiceSection from '@/components/result/ServiceSection';
 import OrganizationsSection from '@/components/result/OrganizationsSection';
 import ActionSummary from '@/components/result/ActionSummary';
 import MissingDataSection from '@/components/result/MissingDataSection';
-import type { AddressResult, ApiJob, ApiJobService, ServiceBlock, OrganizationCard } from '@/types/result';
+import type {
+	AddressResult,
+	ApiJob,
+	ApiJobService,
+	ServiceBlock,
+	OrganizationCard,
+	ApiOrganization,
+} from '@/types/result';
 import { getJobWithServices } from '@/utils/api';
 import serviceNames from '@/servicesNames.json';
 import { formatCurrency } from '@/utils/format';
@@ -33,6 +40,43 @@ const parseNumber = (value: string | number | null | undefined): number | null =
 	return Number.isFinite(num) ? num : null;
 };
 
+const CalculationType = {
+	CU_STANDARDS: 'cu standards',
+	PU_INDICATIONS: 'pu indications',
+	AVERAGE_MONTHLY: 'average monthly consumption',
+	OPU_INDICATIONS: 'opu indications',
+	STANDARDS_NO_COEF: 'standards without coef',
+} as const;
+
+const calculateShouldBe = (svc: ApiJobService): number => {
+	const tariffGis = parseNumber(svc.tariffValueInGisZkh) ?? 0;
+	const normativeGis = parseNumber(svc.normativeValueInGisZkh) ?? parseNumber(svc.normative) ?? 0;
+	const current = parseNumber(svc.value) ?? 0;
+	const previous = parseNumber(svc.prevValue) ?? 0;
+	const recalculation = parseNumber(svc.recalculationAmount) ?? 0;
+
+	const type = (svc.typeCalculation || '').toLowerCase();
+	let shouldBe = 0;
+
+	switch (type) {
+		case CalculationType.PU_INDICATIONS:
+		case CalculationType.OPU_INDICATIONS: {
+			const volume = current - previous;
+			shouldBe = volume * tariffGis;
+			break;
+		}
+		case CalculationType.CU_STANDARDS:
+		case CalculationType.STANDARDS_NO_COEF:
+		case CalculationType.AVERAGE_MONTHLY:
+		default: {
+			shouldBe = normativeGis * tariffGis;
+			break;
+		}
+	}
+
+	return shouldBe + recalculation;
+};
+
 const formatDate = (value: string | null | undefined) => {
 	if (!value) return '—';
 	try {
@@ -47,9 +91,9 @@ function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem): S
 	const period = `${formatDate(first.startDate)} — ${formatDate(first.endDate)}`;
 	const rows = svcGroup.map<ServiceBlock['rows'][number]>((svc) => {
 		const charged = parseNumber(svc.amount) ?? 0;
-		const recalculation = parseNumber(svc.recalculationAmount) ?? 0;
-		const expected = charged - recalculation;
-		const deviation = recalculation > 0 ? recalculation : 0;
+		const expected = calculateShouldBe(svc);
+		const deviation = charged - expected;
+		const recalculation = parseNumber(svc.recalculationAmount) ?? undefined;
 
 		return {
 			date: `${formatDate(svc.startDate)} — ${formatDate(svc.endDate)}`,
@@ -68,10 +112,7 @@ function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem): S
 		};
 	});
 
-	const overpayment = svcGroup.reduce((acc, svc) => {
-		const recalculation = parseNumber(svc.recalculationAmount);
-		return acc + (recalculation && recalculation > 0 ? recalculation : 0);
-	}, 0);
+	const overpayment = rows.reduce((acc, row) => acc + (row.deviation > 0 ? row.deviation : 0), 0);
 
 	const issuesCount = svcGroup.reduce((acc, svc) => {
 		const hasIssue =
@@ -154,20 +195,37 @@ export default function ResultPage() {
 
 		const period = `${formatDate(jobData.createdAt)} — ${formatDate(jobData.updatedAt)}`;
 
-		const managementCompany: OrganizationCard = {
-			name: jobData.user?.username ? `УК / пользователь ${jobData.user.username}` : 'Управляющая компания',
-			resourceType: 'УК',
-			region: jobData.house?.address ?? '—',
-			status: 'Не подтверждено',
-		};
+		const mapOrg = (org: ApiOrganization, role?: string): OrganizationCard => ({
+			name: org.shortName || org.fullName || 'Организация',
+			resourceType: role,
+			region: org.administrativeTerritory || org.actualAddress || org.legalAddress || '—',
+			inn: org.inn || undefined,
+			ogrn: org.ogrn || undefined,
+			role,
+			status: org.isSuspicious ? 'Есть риски' : 'Ок',
+			contacts: org.phone || org.email || org.website || undefined,
+			comment: org.suspicionReason || undefined,
+			license: org.licenseNumber || undefined,
+		});
 
-		const resourceSuppliers: OrganizationCard[] = services.map((svc) => ({
-			name: svc.name,
-			resourceType: svc.providerType,
-			region: '—',
-			status: svc.issuesCount > 0 ? 'Требует проверки' : 'Ок',
-			comment: svc.overpayment > 0 ? `Переплата ~ ${formatCurrency(svc.overpayment)}` : undefined,
-		}));
+		const managementCompany: OrganizationCard | null = jobData.managementCompany
+			? mapOrg(jobData.managementCompany, 'УК')
+			: null;
+
+		const orgMap: Record<string, ApiOrganization> = {};
+		jobData.organizations?.forEach((org) => {
+			orgMap[org.id] = org;
+		});
+
+		const resourceSuppliers: OrganizationCard[] =
+			jobData.services
+				.map((svc) => {
+					const org = svc.organizationId ? orgMap[svc.organizationId] : undefined;
+					const meta = svc.utilityServiceId ? serviceNamesMap.get(svc.utilityServiceId) : undefined;
+					if (!org) return undefined;
+					return mapOrg(org, meta?.provider_type ?? 'РСО');
+				})
+				.filter(Boolean) as OrganizationCard[];
 
 		return {
 			id: jobData.id,

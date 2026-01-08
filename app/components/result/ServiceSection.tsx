@@ -1,6 +1,7 @@
 'use client';
 
 import {
+	Alert,
 	Box,
 	Chip,
 	Divider,
@@ -113,11 +114,57 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 	const averageTariff = numericTariffs.length
 		? numericTariffs.reduce((acc, v) => acc + v, 0) / numericTariffs.length
 		: null;
+	const numericTariffsGis = service.rows
+		.map((row) => toNumber(row.tariffGis))
+		.filter((v): v is number => v !== null);
+	const averageTariffGis = numericTariffsGis.length
+		? numericTariffsGis.reduce((acc, v) => acc + v, 0) / numericTariffsGis.length
+		: null;
 
 	const totalConsumed = service.rows.reduce((acc, row) => {
 		const scope = toNumber(row.scope ?? null);
 		return acc + (scope ?? 0);
 	}, 0);
+
+	// Рассчитываем ожидаемое начисление по ГИС ЖКХ
+	const totalExpectedGis = service.rows.reduce((acc, row) => {
+		const scope = toNumber(row.scope ?? null);
+		const tariffGis = toNumber(row.tariffGis);
+		if (scope !== null && tariffGis !== null) {
+			return acc + scope * tariffGis;
+		}
+		return acc;
+	}, 0);
+
+	// Находим несовпадения тарифов и нормативов
+	const tariffMismatches: Array<{ date: string; receipt: number | string; gis: number | string | null | undefined }> = [];
+	const normativeMismatches: Array<{ date: string; receipt: string | number | null; gis: string | number | null | undefined }> = [];
+
+	service.rows.forEach((row) => {
+		const tariff = toNumber(row.tariff);
+		const tariffGis = toNumber(row.tariffGis);
+		if (tariff !== null && tariffGis !== null && tariff !== tariffGis) {
+			tariffMismatches.push({
+				date: row.date,
+				receipt: row.tariff,
+				gis: row.tariffGis ?? null,
+			});
+		}
+
+		if (
+			row.normative !== null &&
+			row.normativeGis !== null &&
+			String(row.normative).trim() !== String(row.normativeGis).trim()
+		) {
+			normativeMismatches.push({
+				date: row.date,
+				receipt: row.normative,
+				gis: row.normativeGis ?? null,
+			});
+		}
+	});
+
+	const hasMismatches = tariffMismatches.length > 0 || normativeMismatches.length > 0;
 
 	return (
 		<Paper
@@ -326,60 +373,161 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 
 			<Divider sx={{ my: 2 }} />
 
-			<Stack spacing={1.5} mt={2}>
-				<Typography variant="h6" sx={{ fontWeight: 800 }}>
-					Итого по услуге
-				</Typography>
-				<Typography variant="body2" color="text.secondary">
-					Формула: {formula}
-				</Typography>
-				<Box
-					sx={{
-						display: 'flex',
-						flexWrap: 'wrap',
-						gap: 1.5,
-						alignItems: 'center',
-					}}
-				>
-					<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-						<Typography variant="body2" color="text.secondary">
-							Потреблено
-						</Typography>
-						<Typography variant="body1" sx={{ fontWeight: 700 }}>
-							{Number.isFinite(totalConsumed) && totalConsumed !== 0 ? `${totalConsumed.toFixed(2)} ${unitName}` : '—'}
-						</Typography>
-					</Paper>
-					{averageTariff ? (
-						<>
-							<Typography variant="h6" sx={{ fontWeight: 700 }}>
-								×
-							</Typography>
-							<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-								<Typography variant="body2" color="text.secondary">
-									Тариф (средний)
-								</Typography>
-								<Typography variant="body1" sx={{ fontWeight: 700 }}>
-									{averageTariff} ₽
-								</Typography>
-							</Paper>
-						</>
-					) : null}
-					<Typography variant="h6" sx={{ fontWeight: 700 }}>
-						=
+			<Box
+				sx={{
+					display: 'grid',
+					gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+					gap: 3,
+					mt: 2,
+				}}
+			>
+				{/* Блок расчета по квитанции */}
+				<Stack spacing={1.5}>
+					<Typography variant="h6" sx={{ fontWeight: 800 }}>
+						Расчет по квитанции
 					</Typography>
-					<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-						<Typography variant="body2" color="text.secondary">
-							Начислено
-						</Typography>
-						<Typography variant="body1" sx={{ fontWeight: 700 }}>
-							{formatCurrency(totalCharged)}
-						</Typography>
-					</Paper>
 					<Typography variant="body2" color="text.secondary">
-						(Должно быть: {formatCurrency(totalExpected)})
+						Формула: {formula}
 					</Typography>
-				</Box>
-			</Stack>
+					<Box
+						sx={{
+							display: 'flex',
+							flexWrap: 'wrap',
+							gap: 1.5,
+							alignItems: 'center',
+						}}
+					>
+						<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+							<Typography variant="body2" color="text.secondary">
+								Потреблено
+							</Typography>
+							<Typography variant="body1" sx={{ fontWeight: 700 }}>
+								{Number.isFinite(totalConsumed) && totalConsumed !== 0 ? `${totalConsumed.toFixed(2)} ${unitName}` : '—'}
+							</Typography>
+						</Paper>
+						{averageTariff ? (
+							<>
+								<Typography variant="h6" sx={{ fontWeight: 700 }}>
+									×
+								</Typography>
+								<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+									<Typography variant="body2" color="text.secondary">
+										Тариф (средний)
+									</Typography>
+									<Typography variant="body1" sx={{ fontWeight: 700 }}>
+										{averageTariff.toFixed(2)} ₽
+									</Typography>
+								</Paper>
+							</>
+						) : null}
+						<Typography variant="h6" sx={{ fontWeight: 700 }}>
+							=
+						</Typography>
+						<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+							<Typography variant="body2" color="text.secondary">
+								Начислено
+							</Typography>
+							<Typography variant="body1" sx={{ fontWeight: 700 }}>
+								{formatCurrency(totalCharged)}
+							</Typography>
+						</Paper>
+					</Box>
+					{hasMismatches && (
+						<Alert
+							severity="warning"
+							sx={{
+								mt: 2,
+								backgroundColor: '#fff3cd',
+								color: '#856404',
+								border: '1px solid #ffc107',
+								'& .MuiAlert-icon': {
+									color: '#ff9800',
+								},
+							}}
+						>
+							<Stack spacing={1}>
+								{tariffMismatches.length > 0 && (
+									<Box>
+										<Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+											Несовпадения тарифов:
+										</Typography>
+										{tariffMismatches.map((mismatch, idx) => (
+											<Typography key={idx} variant="body2" sx={{ pl: 1 }}>
+												• {mismatch.date}: квитанция — {formatTariff(mismatch.receipt)}, ГИС ЖКХ — {formatTariff(mismatch.gis)}
+											</Typography>
+										))}
+									</Box>
+								)}
+								{normativeMismatches.length > 0 && (
+									<Box>
+										<Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+											Несовпадения нормативов:
+										</Typography>
+										{normativeMismatches.map((mismatch, idx) => (
+											<Typography key={idx} variant="body2" sx={{ pl: 1 }}>
+												• {mismatch.date}: квитанция — {formatNullable(mismatch.receipt)}, ГИС ЖКХ — {formatNullable(mismatch.gis)}
+											</Typography>
+										))}
+									</Box>
+								)}
+							</Stack>
+						</Alert>
+					)}
+				</Stack>
+
+				{/* Блок расчета по ГИС ЖКХ */}
+				<Stack spacing={1.5}>
+					<Typography variant="h6" sx={{ fontWeight: 800 }}>
+						Расчёт по ГИС ЖКХ
+					</Typography>
+					<Typography variant="body2" color="text.secondary">
+						Формула: {formula}
+					</Typography>
+					<Box
+						sx={{
+							display: 'flex',
+							flexWrap: 'wrap',
+							gap: 1.5,
+							alignItems: 'center',
+						}}
+					>
+						<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+							<Typography variant="body2" color="text.secondary">
+								Потреблено
+							</Typography>
+							<Typography variant="body1" sx={{ fontWeight: 700 }}>
+								{Number.isFinite(totalConsumed) && totalConsumed !== 0 ? `${totalConsumed.toFixed(2)} ${unitName}` : '—'}
+							</Typography>
+						</Paper>
+						{averageTariffGis ? (
+							<>
+								<Typography variant="h6" sx={{ fontWeight: 700 }}>
+									×
+								</Typography>
+								<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+									<Typography variant="body2" color="text.secondary">
+										Тариф (средний)
+									</Typography>
+									<Typography variant="body1" sx={{ fontWeight: 700 }}>
+										{averageTariffGis.toFixed(2)} ₽
+									</Typography>
+								</Paper>
+							</>
+						) : null}
+						<Typography variant="h6" sx={{ fontWeight: 700 }}>
+							=
+						</Typography>
+						<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+							<Typography variant="body2" color="text.secondary">
+								Должно быть начислено
+							</Typography>
+							<Typography variant="body1" sx={{ fontWeight: 700 }}>
+								{formatCurrency(totalExpectedGis)}
+							</Typography>
+						</Paper>
+					</Box>
+				</Stack>
+			</Box>
 
 		</Paper>
 	);

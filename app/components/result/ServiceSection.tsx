@@ -27,7 +27,7 @@ const formatTariff = (value: number | string | null | undefined) => {
 	return typeof value === 'number' ? formatCurrency(value) : value;
 };
 
-const formatNullable = (value: string | number | null) => {
+const formatNullable = (value: string | number | null | undefined) => {
 	if (value === null || value === undefined) return '—';
 	return value;
 };
@@ -73,13 +73,11 @@ const TYPE_CALC_COLOR: Record<string, 'default' | 'primary' | 'secondary' | 'suc
 export default function ServiceSection({ service }: ServiceSectionProps) {
 	const hasIssues = service.issuesCount > 0 || service.overpayment > 0;
 	const meta = getServiceMetaById(service.serviceId);
-	const providerType = service.providerType ?? meta?.provider_type;
 	const unitName = service.unitName ?? meta?.unit_name ?? service.rows[0]?.unit ?? '';
 	const isOdn = service.isOdn ?? meta?.is_odn ?? false;
 	const displayName = `${meta?.emoji ?? ''} ${meta?.name ?? service.name}${isOdn ? ' (ОДН)' : ''}`.trim();
 	const description = meta?.description ?? service.description;
 	const formula = meta?.formula ?? service.formula;
-	const isUk = providerType === 'УК';
 
 	const chartData = service.rows
 		.map((row) => {
@@ -110,20 +108,15 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 	const totalCharged = chartData.reduce((acc, item) => acc + item.charged, 0);
 	const totalExpected = chartData.reduce((acc, item) => acc + item.expected, 0);
 	const numericTariffs = service.rows
-		.map((row) => toNumber(typeof row.tariff === 'number' ? row.tariff : null))
+		.map((row) => toNumber(typeof row.tariff === 'number' ? row.tariff : row.tariff))
 		.filter((v): v is number => v !== null);
 	const averageTariff = numericTariffs.length
 		? numericTariffs.reduce((acc, v) => acc + v, 0) / numericTariffs.length
 		: null;
 
 	const totalConsumed = service.rows.reduce((acc, row) => {
-		const prev = toNumber(row.previous);
-		const curr = toNumber(row.current);
-		if (prev !== null && curr !== null) {
-			const diff = curr - prev;
-			if (Number.isFinite(diff)) return acc + diff;
-		}
-		return acc;
+		const scope = toNumber(row.scope ?? null);
+		return acc + (scope ?? 0);
 	}, 0);
 
 	return (
@@ -248,8 +241,7 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 							<TableRow>
 								<TableCell>Дата</TableCell>
 								<TableCell>Тип расчёта</TableCell>
-								<TableCell>Пред. показание</TableCell>
-								<TableCell>Текущее показание</TableCell>
+								<TableCell>Потреблено</TableCell>
 								<TableCell>Тариф (квитанция)</TableCell>
 								<TableCell>Тариф (ГИС ЖКХ)</TableCell>
 								<TableCell>Норматив (квитанция)</TableCell>
@@ -284,18 +276,45 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 												'—'
 											)}
 										</TableCell>
-										<TableCell>{formatNullable(row.previous)}</TableCell>
-										<TableCell>{formatNullable(row.current)}</TableCell>
-										<TableCell>{formatTariff(row.tariff)}</TableCell>
-										<TableCell>{formatTariff(row.tariffGis ?? null)}</TableCell>
-										<TableCell>{formatNullable(row.normative)}</TableCell>
-										<TableCell>{formatNullable(row.normativeGis ?? null)}</TableCell>
+										<TableCell>{formatNullable(row.scope)}</TableCell>
+										<TableCell sx={{ color: row.tariff && row.tariffGis && row.tariff !== row.tariffGis ? 'error.main' : undefined }}>
+											{formatTariff(row.tariff)}
+										</TableCell>
+										<TableCell
+											sx={{ color: row.tariff && row.tariffGis && row.tariff !== row.tariffGis ? 'error.main' : undefined }}
+										>
+											{formatTariff(row.tariffGis ?? null)}
+										</TableCell>
+										<TableCell
+											sx={{
+												color:
+													row.normative &&
+													row.normativeGis &&
+													String(row.normative) !== String(row.normativeGis)
+														? 'error.main'
+														: undefined,
+											}}
+										>
+											{formatNullable(row.normative)}
+										</TableCell>
+										<TableCell
+											sx={{
+												color:
+													row.normative &&
+													row.normativeGis &&
+													String(row.normative) !== String(row.normativeGis)
+														? 'error.main'
+														: undefined,
+											}}
+										>
+											{formatNullable(row.normativeGis ?? null)}
+										</TableCell>
 										<TableCell>{row.unit}</TableCell>
 										<TableCell>{row.recalculation ? formatCurrency(row.recalculation) : '—'}</TableCell>
 										<TableCell>{formatCurrency(row.charged)}</TableCell>
 										<TableCell>{formatCurrency(row.expected)}</TableCell>
 										<TableCell sx={{ color: deviationPositive ? 'error.main' : 'success.main', fontWeight: 700 }}>
-											{deviationPositive ? formatCurrency(row.deviation) : '—'}
+											{deviationPositive ? `+${formatCurrency(Math.abs(row.deviation))}` : `-${formatCurrency(Math.abs(row.deviation))}`}
 										</TableCell>
 									</TableRow>
 								);
@@ -327,10 +346,10 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 							Потреблено
 						</Typography>
 						<Typography variant="body1" sx={{ fontWeight: 700 }}>
-							{totalConsumed ? `${totalConsumed.toFixed(2)} ${unitName}` : '—'}
+							{Number.isFinite(totalConsumed) && totalConsumed !== 0 ? `${totalConsumed.toFixed(2)} ${unitName}` : '—'}
 						</Typography>
 					</Paper>
-					{!isUk && averageTariff ? (
+					{averageTariff ? (
 						<>
 							<Typography variant="h6" sx={{ fontWeight: 700 }}>
 								×
@@ -340,7 +359,7 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 									Тариф (средний)
 								</Typography>
 								<Typography variant="body1" sx={{ fontWeight: 700 }}>
-									{formatCurrency(averageTariff)}
+									{averageTariff} ₽
 								</Typography>
 							</Paper>
 						</>

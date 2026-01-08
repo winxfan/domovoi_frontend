@@ -51,8 +51,7 @@ const CalculationType = {
 const calculateShouldBe = (svc: ApiJobService): number => {
 	const tariffGis = parseNumber(svc.tariffValueInGisZkh) ?? 0;
 	const normativeGis = parseNumber(svc.normativeValueInGisZkh) ?? parseNumber(svc.normative) ?? 0;
-	const current = parseNumber(svc.value) ?? 0;
-	const previous = parseNumber(svc.prevValue) ?? 0;
+	const consumed = parseNumber(svc.scope ?? svc.consumption) ?? 0;
 	const recalculation = parseNumber(svc.recalculationAmount) ?? 0;
 
 	const type = (svc.typeCalculation || '').toLowerCase();
@@ -61,15 +60,14 @@ const calculateShouldBe = (svc: ApiJobService): number => {
 	switch (type) {
 		case CalculationType.PU_INDICATIONS:
 		case CalculationType.OPU_INDICATIONS: {
-			const volume = current - previous;
-			shouldBe = volume * tariffGis;
+			shouldBe = consumed * tariffGis;
 			break;
 		}
 		case CalculationType.CU_STANDARDS:
 		case CalculationType.STANDARDS_NO_COEF:
 		case CalculationType.AVERAGE_MONTHLY:
 		default: {
-			shouldBe = normativeGis * tariffGis;
+			shouldBe = type === CalculationType.CU_STANDARDS || type === CalculationType.STANDARDS_NO_COEF ? normativeGis * tariffGis : consumed * tariffGis;
 			break;
 		}
 	}
@@ -94,6 +92,7 @@ function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem, is
 		const expected = calculateShouldBe(svc);
 		const deviation = charged - expected;
 		const recalculation = parseNumber(svc.recalculationAmount) ?? undefined;
+		const scope = svc.scope ?? svc.consumption ?? null;
 
 		return {
 			date: `${formatDate(svc.startDate)} — ${formatDate(svc.endDate)}`,
@@ -105,6 +104,7 @@ function buildServiceBlock(svcGroup: ApiJobService[], meta?: ServiceNameItem, is
 			normativeGis: svc.normativeValueInGisZkh ?? null,
 			unit: meta?.unit_name ?? 'ед.',
 			recalculation,
+			scope,
 			charged,
 			expected,
 			deviation,

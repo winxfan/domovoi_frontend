@@ -85,8 +85,8 @@ export type DonutSlice = {
 
 export type ServiceTableRow = {
 	date: string;
-	previous: string | number | null;
-	current: string | number | null;
+	previous?: string | number | null;
+	current?: string | number | null;
 	tariff: number | string;
 	tariffGis?: number | string | null;
 	normative: string | number | null;
@@ -97,6 +97,7 @@ export type ServiceTableRow = {
 	expected: number;
 	deviation: number;
 	typeCalculation?: string | null;
+	scope?: string | number | null;
 };
 
 export type ServiceBlock = {

@@ -373,6 +373,49 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 
 			<Divider sx={{ my: 2 }} />
 
+
+			{hasMismatches && (
+						<Alert
+							severity="warning"
+							sx={{
+								mt: 2,
+								backgroundColor: '#fff3cd',
+								color: '#856404',
+								border: '1px solid #ffc107',
+								'& .MuiAlert-icon': {
+									color: '#ff9800',
+								},
+							}}
+						>
+							<Stack spacing={1}>
+								{tariffMismatches.length > 0 && (
+									<Box>
+										<Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+											Несовпадения тарифов:
+										</Typography>
+										{tariffMismatches.map((mismatch, idx) => (
+											<Typography key={idx} variant="body2" sx={{ pl: 1 }}>
+												• {mismatch.date}: квитанция — {formatTariff(mismatch.receipt)}, ГИС ЖКХ — {formatTariff(mismatch.gis)}
+											</Typography>
+										))}
+									</Box>
+								)}
+								{normativeMismatches.length > 0 && (
+									<Box>
+										<Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
+											Несовпадения нормативов:
+										</Typography>
+										{normativeMismatches.map((mismatch, idx) => (
+											<Typography key={idx} variant="body2" sx={{ pl: 1 }}>
+												• {mismatch.date}: квитанция — {formatNullable(mismatch.receipt)}, ГИС ЖКХ — {formatNullable(mismatch.gis)}
+											</Typography>
+										))}
+									</Box>
+								)}
+							</Stack>
+						</Alert>
+					)}
+
 			<Box
 				sx={{
 					display: 'grid',
@@ -432,47 +475,6 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 							</Typography>
 						</Paper>
 					</Box>
-					{hasMismatches && (
-						<Alert
-							severity="warning"
-							sx={{
-								mt: 2,
-								backgroundColor: '#fff3cd',
-								color: '#856404',
-								border: '1px solid #ffc107',
-								'& .MuiAlert-icon': {
-									color: '#ff9800',
-								},
-							}}
-						>
-							<Stack spacing={1}>
-								{tariffMismatches.length > 0 && (
-									<Box>
-										<Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
-											Несовпадения тарифов:
-										</Typography>
-										{tariffMismatches.map((mismatch, idx) => (
-											<Typography key={idx} variant="body2" sx={{ pl: 1 }}>
-												• {mismatch.date}: квитанция — {formatTariff(mismatch.receipt)}, ГИС ЖКХ — {formatTariff(mismatch.gis)}
-											</Typography>
-										))}
-									</Box>
-								)}
-								{normativeMismatches.length > 0 && (
-									<Box>
-										<Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
-											Несовпадения нормативов:
-										</Typography>
-										{normativeMismatches.map((mismatch, idx) => (
-											<Typography key={idx} variant="body2" sx={{ pl: 1 }}>
-												• {mismatch.date}: квитанция — {formatNullable(mismatch.receipt)}, ГИС ЖКХ — {formatNullable(mismatch.gis)}
-											</Typography>
-										))}
-									</Box>
-								)}
-							</Stack>
-						</Alert>
-					)}
 				</Stack>
 
 				{/* Блок расчета по ГИС ЖКХ */}
@@ -528,7 +530,6 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 					</Box>
 				</Stack>
 			</Box>
-
 		</Paper>
 	);
 }

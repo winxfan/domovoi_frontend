@@ -14,18 +14,18 @@ const YANDEX_METRIKA_ID = '105601470';
 
 export const metadata: Metadata = {
 	title: {
-		default: 'Расшифровка анализов',
-		template: '%s | жкх-понятно.рф',
+		default: 'Жкхакер',
+		template: '%s | Жкхакер',
 	},
 	description:
 		'Загружайте фото задания и получайте мгновенные решения с понятными объяснениями. Все предметы и классы. Умная нейросеть распознаёт, решает и объясняет.',
 	keywords: [
-		'Расшифровка анализов',
-		'Расшифровка анализов по фото',
-		'Расшифровка анализов по фото с ИИ',
-		'Расшифровка анализов по фото с ИИ',
+		'Жкхакер',
+		'Жкхакер по фото',
+		'Жкхакер по фото с ИИ',
+		'Жкхакер по фото с ИИ',
 	],
-	applicationName: 'жкх-понятно.рф',
+	applicationName: 'Жкхакер',
 	metadataBase: new URL(SITE_URL),
 	alternates: {
 		canonical: '/',
@@ -33,22 +33,22 @@ export const metadata: Metadata = {
 	openGraph: {
 		type: 'website',
 		url: '/',
-		title: 'жкх-понятно.рф — Решение задач по фото с ИИ',
+		title: 'Жкхакер — Решение задач по фото с ИИ',
 		description:
 			'Загрузите фото задачи — получите точное решение и понятное объяснение. Быстро, удобно, для всех предметов.',
-		siteName: 'жкх-понятно.рф',
+		siteName: 'Жкхакер',
 		images: [
 			{
 				url: logoPng.src,
 				width: 1200,
 				height: 630,
-				alt: 'жкх-понятно.рф — Решение задач по фото с ИИ',
+				alt: 'Жкхакер — Решение задач по фото с ИИ',
 			},
 		],
 	},
 	twitter: {
 		card: 'summary_large_image',
-		title: 'жкх-понятно.рф — Решение задач по фото с ИИ',
+		title: 'Жкхакер — Решение задач по фото с ИИ',
 		description:
 			'Фото задания → готовое решение с объяснением. Все предметы и классы.',
 		images: [logoPng.src],
@@ -103,7 +103,7 @@ export default function RootLayout({
 					</div>
 				</noscript>
 				<Providers>
-					<Header />
+					{/* <Header /> */}
 					<Toolbar />
 					{children}
 					<Footer />

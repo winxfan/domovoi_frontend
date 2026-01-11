@@ -301,10 +301,10 @@ export default function ResultPage() {
 
 	if (loading) {
 		return (
-			<Container maxWidth="lg" sx={{ py: 6 }}>
+			<Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 }, px: { xs: 2, sm: 3, md: 4 } }}>
 				<Stack spacing={2} alignItems="center">
 					<CircularProgress />
-					<Typography color="text.secondary">Загружаем результаты…</Typography>
+					<Typography color="text.secondary" sx={{ fontSize: { xs: '0.875rem', md: '1rem' } }}>Загружаем результаты…</Typography>
 				</Stack>
 			</Container>
 		);
@@ -312,7 +312,7 @@ export default function ResultPage() {
 
 	if (jobError || !jobData || !addressData) {
 		return (
-			<Container maxWidth="lg" sx={{ py: 6 }}>
+			<Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 }, px: { xs: 2, sm: 3, md: 4 } }}>
 				<Alert severity="error" sx={{ borderRadius: 2 }}>
 					{jobError || 'Нет данных по задаче'}
 				</Alert>
@@ -322,10 +322,10 @@ export default function ResultPage() {
 
 	return (
 		<>
-			<Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
-				<Stack spacing={4}>
+			<Container maxWidth="lg" sx={{ py: { xs: 3, md: 6 }, px: { xs: 2, sm: 3, md: 4 } }}>
+				<Stack spacing={{ xs: 3, md: 4 }}>
 					<Stack spacing={1}>
-						<Typography variant="h4" sx={{ fontWeight: 800 }}>
+						<Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' } }}>
 							Структура расходов по ЖКХ
 						</Typography>
 					</Stack>
@@ -338,11 +338,11 @@ export default function ResultPage() {
 						onChangeAddress={setSelectedAddressId}
 					/>
 
-					<Stack spacing={3}>
-						<Typography variant="h5" sx={{ fontWeight: 800 }}>
+					<Stack spacing={{ xs: 2, md: 3 }}>
+						<Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: '1.25rem', md: '1.5rem' } }}>
 							Услуги и начисления
 						</Typography>
-						<Box display="grid" gap={2.5}>
+						<Box display="grid" gap={{ xs: 2, md: 2.5 }}>
 							{addressData.services
 								.slice()
 								.sort((a, b) => Number(a.isOdn) - Number(b.isOdn))
@@ -366,7 +366,7 @@ export default function ResultPage() {
 					/>
 					<MissingDataSection items={addressData.missingData} />
 
-					<Alert severity="info" variant="outlined" sx={{ borderRadius: 2 }}>
+					<Alert severity="info" variant="outlined" sx={{ borderRadius: 2, fontSize: { xs: '0.875rem', md: '1rem' } }}>
 						Данные основаны на открытых источниках (ГИС ЖКХ). Информация носит справочный характер и не является
 						юридической консультацией.
 					</Alert>

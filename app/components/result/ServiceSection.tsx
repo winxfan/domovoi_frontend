@@ -14,6 +14,8 @@ import {
 	TableRow,
 	TableContainer,
 	Typography,
+	useTheme,
+	useMediaQuery,
 } from '@mui/material';
 import type { ServiceBlock } from '@/types/result';
 import { formatCurrency } from '@/utils/format';
@@ -72,6 +74,10 @@ const TYPE_CALC_COLOR: Record<string, 'default' | 'primary' | 'secondary' | 'suc
 };
 
 export default function ServiceSection({ service }: ServiceSectionProps) {
+	const theme = useTheme();
+	const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+	const isTablet = useMediaQuery(theme.breakpoints.down('md'));
+
 	const hasIssues = service.issuesCount > 0 || service.overpayment > 0;
 	const meta = getServiceMetaById(service.serviceId);
 	const unitName = service.unitName ?? meta?.unit_name ?? service.rows[0]?.unit ?? '';
@@ -89,9 +95,12 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 		})
 		.filter(Boolean) as { charged: number; expected: number; label: string }[];
 
-	const chartWidth = 560;
-	const chartHeight = 240;
-	const chartPadding = { left: 56, right: 12, top: 12, bottom: 36 };
+	// Адаптивные размеры графика
+	const chartWidth = isMobile ? 320 : isTablet ? 480 : 560;
+	const chartHeight = isMobile ? 200 : 240;
+	const chartPadding = isMobile 
+		? { left: 40, right: 8, top: 8, bottom: 28 }
+		: { left: 56, right: 12, top: 12, bottom: 36 };
 	const drawableWidth = chartWidth - chartPadding.left - chartPadding.right;
 	const drawableHeight = chartHeight - chartPadding.top - chartPadding.bottom;
 
@@ -175,102 +184,117 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 				py: { xs: 2.5, md: 3 },
 				border: '1px solid rgba(46,46,101,0.08)',
 				backgroundColor: 'rgba(255,255,255,0.95)',
+				width: '100%',
 			}}
 		>
-			<Stack spacing={1.5}>
-				<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-					<Typography variant="h5" sx={{ fontWeight: 800, mr: 1 }}>
-						{displayName}
-					</Typography>
-					<Chip
-						label={
-							hasIssues
-								? `Отклонений: ${service.issuesCount}`
-								: 'Отклонений не найдено'
-						}
-						color={hasIssues ? 'warning' : 'success'}
-					/>
-					{hasIssues ? (
+				<Stack spacing={1.5}>
+					<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+						<Typography variant="h5" sx={{ fontWeight: 800, mr: 1, fontSize: { xs: '1.25rem', md: '1.5rem' } }}>
+							{displayName}
+						</Typography>
 						<Chip
-							label={`Возможная переплата: ${formatCurrency(service.overpayment)}`}
-							color="error"
-							variant="outlined"
+							label={
+								hasIssues
+									? `Отклонений: ${service.issuesCount}`
+									: 'Отклонений не найдено'
+							}
+							color={hasIssues ? 'warning' : 'success'}
+							size={isMobile ? 'small' : 'medium'}
+							sx={{ fontSize: { xs: '0.7rem', md: '0.875rem' } }}
 						/>
-					) : null}
+						{hasIssues ? (
+							<Chip
+								label={`Возможная переплата: ${formatCurrency(service.overpayment)}`}
+								color="error"
+								variant="outlined"
+								size={isMobile ? 'small' : 'medium'}
+								sx={{ fontSize: { xs: '0.7rem', md: '0.875rem' } }}
+							/>
+						) : null}
+					</Stack>
+					<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', md: '0.875rem' } }}>
+						Поставщик: {service.provider} • Период: {service.period}
+					</Typography>
+					<Typography variant="body1" sx={{ fontSize: { xs: '0.875rem', md: '1rem' } }}>{description}</Typography>
+					<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', md: '0.875rem' } }}>
+						Формула расчёта: {formula}
+					</Typography>
+					<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', md: '0.875rem' } }}>
+						Единица измерения: {unitName || '—'}
+					</Typography>
 				</Stack>
-				<Typography variant="body2" color="text.secondary">
-					Поставщик: {service.provider} • Период: {service.period}
-				</Typography>
-				<Typography variant="body1">{description}</Typography>
-				<Typography variant="body2" color="text.secondary">
-					Формула расчёта: {formula}
-				</Typography>
-				<Typography variant="body2" color="text.secondary">
-					Единица измерения: {unitName || '—'}
-				</Typography>
-			</Stack>
 
 			<Box
 				mt={3}
 				sx={{
 					borderRadius: 2,
 					border: '1px solid rgba(46,46,101,0.08)',
-					p: 2,
+					p: { xs: 1.5, md: 2 },
 					backgroundColor: 'rgba(255,255,255,0.9)',
 				}}
 			>
-				<Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
+				<Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1, fontSize: { xs: '0.95rem', md: '1rem' } }}>
 					Динамика начислений
 				</Typography>
 				{chartData.length ? (
-					<Box sx={{ width: '100%', overflowX: 'auto' }}>
-						<svg width={chartWidth} height={chartHeight} role="img" aria-label="График начислений и ожидаемых начислений">
-							<g transform={`translate(${chartPadding.left},${chartPadding.top})`}>
-								<line
-									x1={0}
-									y1={drawableHeight}
-									x2={drawableWidth}
-									y2={drawableHeight}
-									stroke="rgba(46,46,101,0.2)"
-									strokeWidth={1}
-								/>
-								<line x1={0} y1={0} x2={0} y2={drawableHeight} stroke="rgba(46,46,101,0.2)" strokeWidth={1} />
-								<path d={expectedPath} fill="none" stroke="#6BFF8A" strokeWidth={2} />
-								<path d={chargedPath} fill="none" stroke="#7B6BFF" strokeWidth={3} />
-							</g>
+					<Box sx={{ width: '100%', overflowX: 'auto', '&::-webkit-scrollbar': { height: 6 }, '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(46,46,101,0.2)', borderRadius: 3 } }}>
+						<Box sx={{ minWidth: chartWidth, width: '100%', maxWidth: '100%' }}>
+							<svg 
+								width="100%" 
+								height={chartHeight} 
+								viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+								preserveAspectRatio="xMidYMid meet"
+								role="img" 
+								aria-label="График начислений и ожидаемых начислений"
+								style={{ display: 'block' }}
+							>
+								<g transform={`translate(${chartPadding.left},${chartPadding.top})`}>
+									<line
+										x1={0}
+										y1={drawableHeight}
+										x2={drawableWidth}
+										y2={drawableHeight}
+										stroke="rgba(46,46,101,0.2)"
+										strokeWidth={1}
+									/>
+									<line x1={0} y1={0} x2={0} y2={drawableHeight} stroke="rgba(46,46,101,0.2)" strokeWidth={1} />
+									<path d={expectedPath} fill="none" stroke="#6BFF8A" strokeWidth={isMobile ? 1.5 : 2} />
+									<path d={chargedPath} fill="none" stroke="#7B6BFF" strokeWidth={isMobile ? 2 : 3} />
+								</g>
 
-							<text x={8} y={16} fontSize={12} fill="#2E2E65">
-								₽
-							</text>
-							<text x={chartWidth - 40} y={chartHeight - 8} fontSize={12} fill="#2E2E65">
-								Время
-							</text>
+								<text x={8} y={16} fontSize={isMobile ? 10 : 12} fill="#2E2E65">
+									₽
+								</text>
+								<text x={chartWidth - (isMobile ? 30 : 40)} y={chartHeight - 8} fontSize={isMobile ? 10 : 12} fill="#2E2E65">
+									Время
+								</text>
 
-							{chartData.map((p, idx) => {
-								const stepX = chartData.length > 1 ? drawableWidth / (chartData.length - 1) : 0;
-								const x = chartPadding.left + idx * stepX;
-								return (
-									<text
-										key={p.label}
-										x={x}
-										y={chartHeight - 6}
-										fontSize={12}
-										textAnchor="middle"
-										fill="#2E2E65"
-									>
-										{p.label}
-									</text>
-								);
-							})}
-						</svg>
+								{chartData.map((p, idx) => {
+									const stepX = chartData.length > 1 ? drawableWidth / (chartData.length - 1) : 0;
+									const x = chartPadding.left + idx * stepX;
+									return (
+										<text
+											key={p.label}
+											x={x}
+											y={chartHeight - 6}
+											fontSize={isMobile ? 9 : 12}
+											textAnchor="middle"
+											fill="#2E2E65"
+										>
+											{p.label}
+										</text>
+									);
+								})}
+							</svg>
+						</Box>
 						<Stack direction="row" spacing={2} mt={1} flexWrap="wrap">
 							<Stack direction="row" spacing={1} alignItems="center">
 								<Box sx={{ width: 14, height: 3, bgcolor: '#7B6BFF' }} />
-								<Typography variant="body2">Начислено</Typography>
+								<Typography variant="body2" sx={{ fontSize: { xs: '0.75rem', md: '0.875rem' } }}>Начислено</Typography>
 							</Stack>
 							<Stack direction="row" spacing={1} alignItems="center">
 								<Box sx={{ width: 14, height: 3, bgcolor: '#6BFF8A' }} />
-								<Typography variant="body2">Должно быть</Typography>
+								<Typography variant="body2" sx={{ fontSize: { xs: '0.75rem', md: '0.875rem' } }}>Должно быть</Typography>
 							</Stack>
 						</Stack>
 					</Box>
@@ -281,23 +305,57 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 				)}
 			</Box>
 
-			<Box mt={3}>
-				<TableContainer sx={{ overflowX: 'auto', width: '100%', maxWidth: '1200px' }}>
-					<Table size="small" sx={{ minWidth: 1024 }}>
+			<Box
+				mt={3}
+				sx={{
+					width: '100%',
+					maxWidth: '100%',
+					minWidth: '100%',
+				}}
+			>
+				<TableContainer 
+					sx={{ 
+						overflowX: 'auto', 
+						width: '100%',
+						minWidth: '100%',
+						maxWidth: '100vh',
+						'&::-webkit-scrollbar': { 
+							height: 8,
+							width: 8,
+						}, 
+						'&::-webkit-scrollbar-thumb': { 
+							bgcolor: 'rgba(46,46,101,0.2)', 
+							borderRadius: 4,
+						},
+						'&::-webkit-scrollbar-track': {
+							bgcolor: 'rgba(46,46,101,0.05)',
+						}
+					}}
+				>
+					<Table 
+						size={isMobile ? 'small' : 'small'} 
+						sx={{ 
+							'& .MuiTableCell-root': {
+								fontSize: isMobile ? '0.75rem' : '0.875rem',
+								padding: isMobile ? '8px 6px' : '12px 8px',
+								whiteSpace: 'nowrap',
+							}
+						}}
+					>
 						<TableHead>
 							<TableRow>
-								<TableCell>Дата</TableCell>
-								<TableCell>Тип расчёта</TableCell>
-								<TableCell>Потреблено</TableCell>
-								<TableCell>Тариф (квитанция)</TableCell>
-								<TableCell>Тариф (ГИС ЖКХ)</TableCell>
-								<TableCell>Норматив (квитанция)</TableCell>
-								<TableCell>Норматив (ГИС ЖКХ)</TableCell>
-								<TableCell>Ед. изм.</TableCell>
-								<TableCell>Перерасчёт</TableCell>
-								<TableCell>Начислено</TableCell>
-								<TableCell>Должно быть</TableCell>
-								<TableCell>Отклонение</TableCell>
+								<TableCell sx={{ fontWeight: 700 }}>Дата</TableCell>
+								<TableCell sx={{ fontWeight: 700, display: { xs: 'none', sm: 'table-cell' } }}>Тип расчёта</TableCell>
+								<TableCell sx={{ fontWeight: 700 }}>Потреблено</TableCell>
+								<TableCell sx={{ fontWeight: 700 }}>Тариф (квит.)</TableCell>
+								<TableCell sx={{ fontWeight: 700 }}>Тариф (ГИС)</TableCell>
+								<TableCell sx={{ fontWeight: 700, display: { xs: 'none', md: 'table-cell' } }}>Норматив (квит.)</TableCell>
+								<TableCell sx={{ fontWeight: 700, display: { xs: 'none', md: 'table-cell' } }}>Норматив (ГИС)</TableCell>
+								<TableCell sx={{ fontWeight: 700, display: { xs: 'none', sm: 'table-cell' } }}>Ед. изм.</TableCell>
+								<TableCell sx={{ fontWeight: 700, display: { xs: 'none', lg: 'table-cell' } }}>Перерасчёт</TableCell>
+								<TableCell sx={{ fontWeight: 700 }}>Начислено</TableCell>
+								<TableCell sx={{ fontWeight: 700 }}>Должно быть</TableCell>
+								<TableCell sx={{ fontWeight: 700 }}>Отклонение</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -310,14 +368,14 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 								return (
 									<TableRow key={`${service.key}-${row.date}`}>
 										<TableCell>{row.date}</TableCell>
-										<TableCell>
+										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
 											{row.typeCalculation ? (
 												<Chip
 													label={typeLabel}
 													variant="outlined"
 													size="small"
 													color={typeColor}
-													sx={{ fontWeight: 600 }}
+													sx={{ fontWeight: 600, fontSize: isMobile ? '0.7rem' : '0.75rem' }}
 												/>
 											) : (
 												'—'
@@ -334,6 +392,7 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 										</TableCell>
 										<TableCell
 											sx={{
+												display: { xs: 'none', md: 'table-cell' },
 												color:
 													row.normative &&
 													row.normativeGis &&
@@ -346,6 +405,7 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 										</TableCell>
 										<TableCell
 											sx={{
+												display: { xs: 'none', md: 'table-cell' },
 												color:
 													row.normative &&
 													row.normativeGis &&
@@ -356,8 +416,8 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 										>
 											{formatNullable(row.normativeGis ?? null)}
 										</TableCell>
-										<TableCell>{row.unit}</TableCell>
-										<TableCell>{row.recalculation ? formatCurrency(row.recalculation) : '—'}</TableCell>
+										<TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{row.unit}</TableCell>
+										<TableCell sx={{ display: { xs: 'none', lg: 'table-cell' } }}>{row.recalculation ? formatCurrency(row.recalculation) : '—'}</TableCell>
 										<TableCell>{formatCurrency(row.charged)}</TableCell>
 										<TableCell>{formatCurrency(row.expected)}</TableCell>
 										<TableCell sx={{ color: deviationPositive ? 'error.main' : 'success.main', fontWeight: 700 }}>
@@ -420,57 +480,57 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 				sx={{
 					display: 'grid',
 					gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-					gap: 3,
+					gap: { xs: 2, md: 3 },
 					mt: 2,
 				}}
 			>
 				{/* Блок расчета по квитанции */}
 				<Stack spacing={1.5}>
-					<Typography variant="h6" sx={{ fontWeight: 800 }}>
+					<Typography variant="h6" sx={{ fontWeight: 800, fontSize: { xs: '1rem', md: '1.25rem' } }}>
 						Расчет по квитанции
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', md: '0.875rem' } }}>
 						Формула: {formula}
 					</Typography>
 					<Box
 						sx={{
 							display: 'flex',
 							flexWrap: 'wrap',
-							gap: 1.5,
+							gap: { xs: 1, md: 1.5 },
 							alignItems: 'center',
 						}}
 					>
-						<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-							<Typography variant="body2" color="text.secondary">
+						<Paper elevation={0} sx={{ px: { xs: 1.5, md: 2 }, py: { xs: 1, md: 1.25 }, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+							<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', md: '0.875rem' } }}>
 								Потреблено
 							</Typography>
-							<Typography variant="body1" sx={{ fontWeight: 700 }}>
+							<Typography variant="body1" sx={{ fontWeight: 700, fontSize: { xs: '0.875rem', md: '1rem' } }}>
 								{Number.isFinite(totalConsumed) && totalConsumed !== 0 ? `${totalConsumed.toFixed(2)} ${unitName}` : '—'}
 							</Typography>
 						</Paper>
 						{averageTariff ? (
 							<>
-								<Typography variant="h6" sx={{ fontWeight: 700 }}>
+								<Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', md: '1.25rem' } }}>
 									×
 								</Typography>
-								<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-									<Typography variant="body2" color="text.secondary">
+								<Paper elevation={0} sx={{ px: { xs: 1.5, md: 2 }, py: { xs: 1, md: 1.25 }, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+									<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', md: '0.875rem' } }}>
 										Тариф (средний)
 									</Typography>
-									<Typography variant="body1" sx={{ fontWeight: 700 }}>
+									<Typography variant="body1" sx={{ fontWeight: 700, fontSize: { xs: '0.875rem', md: '1rem' } }}>
 										{averageTariff.toFixed(2)} ₽
 									</Typography>
 								</Paper>
 							</>
 						) : null}
-						<Typography variant="h6" sx={{ fontWeight: 700 }}>
+						<Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', md: '1.25rem' } }}>
 							=
 						</Typography>
-						<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-							<Typography variant="body2" color="text.secondary">
+						<Paper elevation={0} sx={{ px: { xs: 1.5, md: 2 }, py: { xs: 1, md: 1.25 }, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+							<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', md: '0.875rem' } }}>
 								Начислено
 							</Typography>
-							<Typography variant="body1" sx={{ fontWeight: 700 }}>
+							<Typography variant="body1" sx={{ fontWeight: 700, fontSize: { xs: '0.875rem', md: '1rem' } }}>
 								{formatCurrency(totalCharged)}
 							</Typography>
 						</Paper>
@@ -479,51 +539,51 @@ export default function ServiceSection({ service }: ServiceSectionProps) {
 
 				{/* Блок расчета по ГИС ЖКХ */}
 				<Stack spacing={1.5}>
-					<Typography variant="h6" sx={{ fontWeight: 800 }}>
+					<Typography variant="h6" sx={{ fontWeight: 800, fontSize: { xs: '1rem', md: '1.25rem' } }}>
 						Расчёт по ГИС ЖКХ
 					</Typography>
-					<Typography variant="body2" color="text.secondary">
+					<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', md: '0.875rem' } }}>
 						Формула: {formula}
 					</Typography>
 					<Box
 						sx={{
 							display: 'flex',
 							flexWrap: 'wrap',
-							gap: 1.5,
+							gap: { xs: 1, md: 1.5 },
 							alignItems: 'center',
 						}}
 					>
-						<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-							<Typography variant="body2" color="text.secondary">
+						<Paper elevation={0} sx={{ px: { xs: 1.5, md: 2 }, py: { xs: 1, md: 1.25 }, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+							<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', md: '0.875rem' } }}>
 								Потреблено
 							</Typography>
-							<Typography variant="body1" sx={{ fontWeight: 700 }}>
+							<Typography variant="body1" sx={{ fontWeight: 700, fontSize: { xs: '0.875rem', md: '1rem' } }}>
 								{Number.isFinite(totalConsumed) && totalConsumed !== 0 ? `${totalConsumed.toFixed(2)} ${unitName}` : '—'}
 							</Typography>
 						</Paper>
 						{averageTariffGis ? (
 							<>
-								<Typography variant="h6" sx={{ fontWeight: 700 }}>
+								<Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', md: '1.25rem' } }}>
 									×
 								</Typography>
-								<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-									<Typography variant="body2" color="text.secondary">
+								<Paper elevation={0} sx={{ px: { xs: 1.5, md: 2 }, py: { xs: 1, md: 1.25 }, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+									<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', md: '0.875rem' } }}>
 										Тариф (средний)
 									</Typography>
-									<Typography variant="body1" sx={{ fontWeight: 700 }}>
+									<Typography variant="body1" sx={{ fontWeight: 700, fontSize: { xs: '0.875rem', md: '1rem' } }}>
 										{averageTariffGis.toFixed(2)} ₽
 									</Typography>
 								</Paper>
 							</>
 						) : null}
-						<Typography variant="h6" sx={{ fontWeight: 700 }}>
+						<Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', md: '1.25rem' } }}>
 							=
 						</Typography>
-						<Paper elevation={0} sx={{ px: 2, py: 1.25, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
-							<Typography variant="body2" color="text.secondary">
+						<Paper elevation={0} sx={{ px: { xs: 1.5, md: 2 }, py: { xs: 1, md: 1.25 }, borderRadius: 2, border: '1px solid rgba(46,46,101,0.08)' }}>
+							<Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', md: '0.875rem' } }}>
 								Должно быть начислено
 							</Typography>
-							<Typography variant="body1" sx={{ fontWeight: 700 }}>
+							<Typography variant="body1" sx={{ fontWeight: 700, fontSize: { xs: '0.875rem', md: '1rem' } }}>
 								{formatCurrency(totalExpectedGis)}
 							</Typography>
 						</Paper>

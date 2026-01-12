@@ -45,7 +45,7 @@ export default function ResultHero({
 				px: { xs: 2, md: 4 },
 				py: { xs: 3, md: 4 },
 				border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`,
-				background: 'linear-gradient(135deg, rgb(76 179 242 / 24%), rgba(255, 255, 255, 0.92))',
+				background: `linear-gradient(135deg, ${alpha(theme.palette.primary.light, 0.24)}, rgba(255, 255, 255, 0.92))`,
 			}}
 		>
 			<Stack spacing={3}>

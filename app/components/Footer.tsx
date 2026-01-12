@@ -24,12 +24,19 @@ export default function Footer() {
 	return (
 		<Box component="footer" sx={{ mt: 6, borderTop: '1px solid', borderColor: 'divider', py: 4 }}>
 			<Box sx={{ px: { xs: 2, md: 4 }, mt: 3, color: 'text.secondary', display: 'grid', rowGap: 1.25 }}>
-				<Typography variant="body2">© 2025, жкх-понятно.рф</Typography>
+				<Typography variant="body2">© 2025, GKHacker</Typography>
 				<Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
-					ИП Резбаев Данил Эдуардович, ИНН 021904517407, ОГРНИП 325028002186815
+					ИП Резбаев Данил Эдуардович, ИНН 021904517407, ОГРНИП 325028000186815
 				</Typography>
 				<Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
-					Поддержка: <a href="mailto:hello@жкх-понятно.рф">hello@жкх-понятно.рф</a>
+					Поддержка:{' '}
+					<a href="mailto:hello@gkhacker.ru" style={{ color: 'inherit' }}>
+						hello@gkhacker.ru
+					</a>
+					{' | '}
+					<a href="https://t.me/zhkhacker_support" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>
+						@zhkhacker_support
+					</a>
 				</Typography>
 
 				<Box
@@ -48,19 +55,26 @@ export default function Footer() {
 					sx={{
 						display: 'flex',
 						flexDirection: { xs: 'column', sm: 'row' },
+						flexWrap: 'wrap',
 						gap: { xs: 1, sm: 2 },
 						alignItems: { xs: 'flex-start', sm: 'center' },
 						mt: 2,
 					}}
 				>
-					<Typography component={Link as any} href="/privacy" color="text.secondary" sx={{ textDecoration: 'none' }}>
+					<Typography component={Link as any} href="/user-agreement" color="text.secondary" sx={{ textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+						Пользовательское соглашение
+					</Typography>
+					<Typography component={Link as any} href="/public-offer" color="text.secondary" sx={{ textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+						Публичная оферта
+					</Typography>
+					<Typography component={Link as any} href="/privacy" color="text.secondary" sx={{ textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
 						Политика конфиденциальности
 					</Typography>
-					<Typography component={Link as any} href="/personal-data" color="text.secondary" sx={{ textDecoration: 'none' }}>
+					<Typography component={Link as any} href="/personal-data" color="text.secondary" sx={{ textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
 						Политика обработки персональных данных
 					</Typography>
-					<Typography component={Link as any} href="/user-agreement" color="text.secondary" sx={{ textDecoration: 'none' }}>
-						Пользовательское соглашение
+					<Typography component={Link as any} href="/disclaimer" color="text.secondary" sx={{ textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+						Дисклеймер
 					</Typography>
 				</Box>
 			</Box>

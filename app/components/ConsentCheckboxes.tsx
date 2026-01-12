@@ -161,6 +161,15 @@ export default function ConsentCheckboxes({ onChange, value }: ConsentCheckboxes
 							>
 								Пользовательским соглашением
 							</Link>
+							{' и '}
+							<Link 
+								href="/public-offer" 
+								target="_blank"
+								rel="noopener noreferrer"
+								style={{ color: 'inherit', textDecoration: 'underline' }}
+							>
+								Публичной офертой
+							</Link>
 							<Typography component="span" sx={{ color: 'error.main', ml: 0.5 }}>
 								*
 							</Typography>

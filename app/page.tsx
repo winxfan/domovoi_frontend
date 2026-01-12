@@ -5,7 +5,6 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
 import Container from '@mui/material/Container';
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Alert from '@mui/material/Alert';
@@ -128,29 +127,33 @@ function SectionTitle({ children, subtitle }: { children: string; subtitle?: str
 
 function ReasonCards() {
 	return (
-		<Grid container spacing={2}>
+		<Box
+			sx={{
+				display: 'grid',
+				gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
+				gap: 2,
+			}}
+		>
 			{recalculationReasons.map((item) => (
-				<Grid item xs={12} sm={6} md={4} key={item.title}>
-					<Card sx={{ height: '100%', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-						<CardContent>
-							<Stack direction="row" spacing={1.5} alignItems="flex-start">
-								<Typography variant="h4" component="span">
-									{item.icon}
+				<Card key={item.title} sx={{ height: '100%', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+					<CardContent>
+						<Stack direction="row" spacing={1.5} alignItems="flex-start">
+							<Typography variant="h4" component="span">
+								{item.icon}
+							</Typography>
+							<Stack spacing={0.5}>
+								<Typography variant="h6" sx={{ fontWeight: 700 }}>
+									{item.title}
 								</Typography>
-								<Stack spacing={0.5}>
-									<Typography variant="h6" sx={{ fontWeight: 700 }}>
-										{item.title}
-									</Typography>
-									<Typography variant="body2" color="text.secondary">
-										{item.description}
-									</Typography>
-								</Stack>
+								<Typography variant="body2" color="text.secondary">
+									{item.description}
+								</Typography>
 							</Stack>
-						</CardContent>
-					</Card>
-				</Grid>
+						</Stack>
+					</CardContent>
+				</Card>
 			))}
-		</Grid>
+		</Box>
 	);
 }
 
@@ -197,34 +200,37 @@ function HeroSection() {
 	return (
 			<Box sx={{ py: { xs: 5, md: 8 } }}>
 				<Container maxWidth="lg">
-				<Grid container spacing={4} alignItems="center">
-					<Grid item xs={12} md={6}>
-						<Stack spacing={2.5}>
-							<Typography component="h1" sx={{ fontWeight: 900, fontSize: { xs: '2rem', md: '2.75rem' } }}>
-								Верните деньги за коммунальные услуги — если в квитанциях есть ошибки
-							</Typography>
-							<Typography variant="h6" color="text.secondary">
-								Домовой.рф проверяет квитанции ЖКХ по закону и показывает, где возможен перерасчёт за последние 3 года
-							</Typography>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' },
+						gap: 4,
+						alignItems: 'center',
+					}}
+				>
+					<Stack spacing={2.5}>
+						<Typography component="h1" sx={{ fontWeight: 900, fontSize: { xs: '2rem', md: '2.75rem' } }}>
+							Верните деньги за коммунальные услуги — если в квитанциях есть ошибки
+						</Typography>
+						<Typography variant="h6" color="text.secondary">
+							Домовой.рф проверяет квитанции ЖКХ по закону и показывает, где возможен перерасчёт за последние 3 года
+						</Typography>
+						<Typography variant="body2" color="text.secondary">
+							На основе открытых данных ГИС ЖКХ и Постановления Правительства №354
+					</Typography>
+						<Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="flex-start">
+							<Button variant="contained" size="large" href="#hero-upload">
+								Загрузить квитанции и проверить
+							</Button>
 							<Typography variant="body2" color="text.secondary">
-								На основе открытых данных ГИС ЖКХ и Постановления Правительства №354
+								Без регистрации и ограничений
 					</Typography>
-							<Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="flex-start">
-								<Button variant="contained" size="large" href="#hero-upload">
-									Загрузить квитанции и проверить
-								</Button>
-								<Typography variant="body2" color="text.secondary">
-									Без регистрации и ограничений
-					</Typography>
-							</Stack>
 						</Stack>
-					</Grid>
-					<Grid item xs={12} md={6}>
-						<Box id="hero-upload" sx={{ height: '100%' }}>
-							<HomeUploadSection />
-						</Box>
-					</Grid>
-				</Grid>
+					</Stack>
+					<Box id="hero-upload" sx={{ height: '100%' }}>
+						<HomeUploadSection />
+					</Box>
+				</Box>
 			</Container>
 		</Box>
 	);
@@ -239,14 +245,21 @@ function WhatServiceDoes() {
 				>
 					Мы автоматически ищем основания для перерасчёта
 				</SectionTitle>
-				<Grid container spacing={3} alignItems="center">
-					<Grid item xs={12} md={7}>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', md: '7fr 5fr' },
+						gap: 3,
+						alignItems: 'center',
+					}}
+				>
+					<Box>
 						<BulletList items={automaticChecks} />
 						<Button variant="outlined" size="large" sx={{ mt: 3 }} href="#hero-upload">
 							Проверить свои квитанции
 						</Button>
-					</Grid>
-					<Grid item xs={12} md={5}>
+					</Box>
+					<Box>
 						<Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', p: { xs: 2, md: 3 } }}>
 							<Typography variant="subtitle1" color="text.secondary">
 								Пример результата
@@ -301,8 +314,8 @@ function WhatServiceDoes() {
 								</Stack>
 							</Stack>
 						</Card>
-					</Grid>
-				</Grid>
+					</Box>
+				</Box>
 			</Container>
 					</Box>
 	);
@@ -313,14 +326,16 @@ function ServicesScope() {
 		<Box sx={{ py: { xs: 5, md: 8 } }}>
 			<Container maxWidth="lg">
 				<SectionTitle>Что подлежит перерасчёту, а что — нет</SectionTitle>
-				<Grid container spacing={3}>
-					<Grid item xs={12} md={6}>
-						<Checklist title="Можно пересчитать" items={allowedServices} />
-					</Grid>
-					<Grid item xs={12} md={6}>
-						<Checklist title="Нельзя пересчитать" items={restrictedServices} />
-					</Grid>
-				</Grid>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' },
+						gap: 3,
+					}}
+				>
+					<Checklist title="Можно пересчитать" items={allowedServices} />
+					<Checklist title="Нельзя пересчитать" items={restrictedServices} />
+				</Box>
 				<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
 					Эти ограничения установлены действующим законодательством
 				</Typography>
@@ -369,27 +384,31 @@ function DeliverablesSection() {
 			<Box sx={{ py: { xs: 5, md: 8 } }}>
 			<Container maxWidth="lg">
 				<SectionTitle>Что вы получите после проверки</SectionTitle>
-				<Grid container spacing={2}>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+						gap: 2,
+					}}
+				>
 					{deliverables.map((item) => (
-						<Grid item xs={12} sm={6} md={3} key={item.title}>
-							<Card sx={{ height: '100%', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-								<CardContent>
-									<Stack spacing={1}>
-										<Typography variant="h4" component="span">
-											{item.icon}
-										</Typography>
-										<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-											{item.title}
-										</Typography>
-										<Typography variant="body2" color="text.secondary">
-											{item.description}
-										</Typography>
-									</Stack>
-								</CardContent>
-							</Card>
-						</Grid>
+						<Card key={item.title} sx={{ height: '100%', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+							<CardContent>
+								<Stack spacing={1}>
+									<Typography variant="h4" component="span">
+										{item.icon}
+									</Typography>
+									<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+										{item.title}
+									</Typography>
+									<Typography variant="body2" color="text.secondary">
+										{item.description}
+									</Typography>
+								</Stack>
+							</CardContent>
+						</Card>
 					))}
-				</Grid>
+				</Box>
 			</Container>
 		</Box>
 	);
@@ -402,20 +421,24 @@ function StepsSection() {
 				<SectionTitle subtitle="Простой путь от ошибки в квитанции до уменьшения суммы в платёжке.">
 					Как происходит перерасчёт после проверки
 				</SectionTitle>
-				<Grid container spacing={2}>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' },
+						gap: 2,
+					}}
+				>
 					{stepsAfterCheck.map((step, index) => (
-						<Grid item xs={12} md={6} key={step}>
-							<Card sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-								<CardContent>
-									<Stack direction="row" spacing={1.5} alignItems="flex-start">
-										<Chip label={index + 1} color="primary" />
-										<Typography variant="body1">{step}</Typography>
-									</Stack>
-								</CardContent>
-							</Card>
-						</Grid>
+						<Card key={step} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+							<CardContent>
+								<Stack direction="row" spacing={1.5} alignItems="flex-start">
+									<Chip label={index + 1} color="primary" />
+									<Typography variant="body1">{step}</Typography>
+								</Stack>
+							</CardContent>
+						</Card>
 					))}
-				</Grid>
+				</Box>
 				<Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
 					Деньги возвращаются в виде уменьшения будущих начислений
 				</Typography>
@@ -443,22 +466,26 @@ function TrustSection() {
 		<Box sx={{ py: { xs: 5, md: 8 }, bgcolor: 'background.paper' }}>
 			<Container maxWidth="lg">
 				<SectionTitle>Доверие и безопасность</SectionTitle>
-				<Grid container spacing={2}>
+				<Box
+					sx={{
+						display: 'grid',
+						gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' },
+						gap: 2,
+					}}
+				>
 					{trustPoints.map((point) => (
-						<Grid item xs={12} md={6} key={point}>
-							<Card sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-								<CardContent>
-									<Stack direction="row" spacing={1.5} alignItems="flex-start">
-										<Typography component="span" variant="body1">
-											•
-										</Typography>
-										<Typography variant="body1">{point}</Typography>
-									</Stack>
-								</CardContent>
-							</Card>
-						</Grid>
+						<Card key={point} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+							<CardContent>
+								<Stack direction="row" spacing={1.5} alignItems="flex-start">
+									<Typography component="span" variant="body1">
+										•
+									</Typography>
+									<Typography variant="body1">{point}</Typography>
+								</Stack>
+							</CardContent>
+						</Card>
 					))}
-				</Grid>
+				</Box>
 				<Alert severity="info" sx={{ mt: 3 }}>
 					Сервис предоставляет информационные материалы и не заменяет юридическую консультацию.
 				</Alert>

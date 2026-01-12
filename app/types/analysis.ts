@@ -1,6 +1,5 @@
 export type ParameterStatus = 'normal' | 'high' | 'low';
 
-// Единицы измерения возраста в данных анализа и базе medicalParameters.json
 export type AgeUnit = 'days' | 'months' | 'years';
 
 // Базовый параметр анализа, который приходит с бэкенда (см. mock.json)

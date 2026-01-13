@@ -1,1 +1,1 @@
-export const API_BASE = 'http://localhost:8002';
+export const API_BASE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:8002';
